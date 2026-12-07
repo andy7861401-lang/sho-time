@@ -272,9 +272,9 @@ footer{padding-block:32px 48px;border-top:1px solid var(--line);color:var(--mute
 
   <section id="process">
     <h2 class="sec-h">製作過程</h2>
-    <p class="sec-p">從需求到上線的順序。每一步的說明與截圖之後可以補上。</p>
+    <p class="sec-p">從需求到上線的順序。</p>
     <ol class="steps">
-      <li><div class="step-b"><h3>訂出需求與人設</h3><p>決定小翔的語氣、要回答哪些店規、要記錄哪些資料。</p><div class="todo"></div></div></li>
+      <li><div class="step-b"><h3>訂出需求與人設</h3><p>決定AI店長的語氣、要回答哪些店規、要記錄哪些資料。</p><div class="todo"></div></div></li>
       <li><div class="step-b"><h3>建立 LINE 官方帳號並接上 GAS Webhook</h3><p>把 GAS 部署成網路應用程式，填入 LINE 的 Webhook URL。</p><div class="todo"></div></div></li>
       <li><div class="step-b"><h3>建立試算表與 Knowledge 知識庫</h3><p>以 Knowledge、Orders、Logs 三個分頁分工，知識內容與程式分開。</p><div class="todo"></div></div></li>
       <li><div class="step-b"><h3>串接 Gemini 並寫入人設提示詞</h3><p>把知識庫與人設組成提示詞，交給 Gemini 產生回覆。</p><div class="todo"></div></div></li>
@@ -293,7 +293,7 @@ footer{padding-block:32px 48px;border-top:1px solid var(--line);color:var(--mute
         <div class="qa"><div><h4>問題</h4><p>單一模型忙碌時回覆失敗，買家會等不到答案。</p></div><div><h4>解法</h4><p>準備多組模型清單，失敗就換下一個，全部失敗才回覆保底訊息。</p></div></div>
       </details>
       <details><summary>買家分兩句話表達需求</summary>
-        <div class="qa"><div><h4>問題</h4><p>只看單句訊息時，小翔會重複詢問已經說過的資訊。</p></div><div><h4>解法</h4><p>每次回覆前讀取該 User ID 最近幾則紀錄，一併放進提示詞。</p></div></div>
+        <div class="qa"><div><h4>問題</h4><p>只看單句訊息時，AI會重複詢問已經說過的資訊。</p></div><div><h4>解法</h4><p>每次回覆前讀取該 User ID 最近幾則紀錄，一併放進提示詞。</p></div></div>
       </details>
       <details><summary>把自然語言變成可統計的訂單</summary>
         <div class="qa"><div><h4>問題</h4><p>買家說法千變萬化，無法直接寫入表格欄位。</p></div><div><h4>解法</h4><p>要求 Gemini 以固定格式回傳商品名稱與數量，程式解析後才寫入 Orders。</p></div></div>
