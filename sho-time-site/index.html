@@ -2,583 +2,1224 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sho-time 球卡官方LINE</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#07091a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:ital,wght@1,500;1,600;1,700&display=swap">
 <style>
-/* Layout: sticky nav, split hero (intro left, live chat right), then stacked sections with a shared 1100px column */
+/* ==========================================================================
+Sho-time · 開卡包電影感版
+結構：fixed 粒子畫布(#fx) 在最底層 → 各 section 疊在上面 → 聊天區用漸層過渡成淺色亮場
+========================================================================== */
 :root{
-  --bg:#f6f7f9; --surface:#ffffff; --fg:#141a22; --muted:#586272; --line:#dfe4ec;
-  --accent:#0a56e0; --accent-ink:#ffffff; --accent-soft:#e8effd;
-  --ok:#0f8a4b; --warn:#a15c00; --code-bg:#0f1620; --code-fg:#d6e0ee;
-  --chat-bg:#e9edf2; --bubble-me:#06c755; --bubble-me-fg:#08240f; --bubble-bot:#ffffff;
-  --font-ui:"Inter","Noto Sans TC",system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
-  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1319; --surface:#161d26; --fg:#e7ecf3; --muted:#9aa6b6; --line:#27313d;
-    --accent:#6b9bff; --accent-ink:#0a1020; --accent-soft:#1a2740;
-    --ok:#4cc58a; --warn:#e0a24a; --code-bg:#0a0f15; --code-fg:#d6e0ee;
-    --chat-bg:#10161d; --bubble-me:#1fae5b; --bubble-me-fg:#04150b; --bubble-bot:#1e2833;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0e1319; --surface:#161d26; --fg:#e7ecf3; --muted:#9aa6b6; --line:#27313d;
-  --accent:#6b9bff; --accent-ink:#0a1020; --accent-soft:#1a2740;
-  --ok:#4cc58a; --warn:#e0a24a; --code-bg:#0a0f15; --code-fg:#d6e0ee;
-  --chat-bg:#10161d; --bubble-me:#1fae5b; --bubble-me-fg:#04150b; --bubble-bot:#1e2833;
-  color-scheme:dark;
+--bg:#07091a; --bg2:#0d1230;
+--gold:#e8c36a; --gold-d:#b98d2f; --gold-soft:rgba(232,195,106,.22);
+--cream:#f4efe4; --ink:#1c1d2b;
+--fg:#ece8dc; --muted:#a9a7b8; --line:rgba(232,195,106,.24);
+--glass:rgba(255,255,255,.055);
+--line-green:#06c755; --line-green-fg:#04210e;
+--font-ui:"Noto Sans TC",Inter,system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+--font-serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+--font-en:"Playfair Display",Georgia,"Noto Serif TC",serif;
+--font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  background:var(--bg); color:var(--fg); font-family:var(--font-ui); font-size:16px; line-height:1.7;
-  padding-block:0;
-  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
-  margin:0;
-}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
-.wrap{max-width:1100px;margin:0 auto}
-a{color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-h1,h2,h3{line-height:1.25;text-wrap:balance;margin:0}
+html{scroll-behavior:smooth;background:var(--bg);color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.75;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+h1,h2,h3,h4{line-height:1.25;text-wrap:balance;margin:0}
 p{margin:0}
-
-/* nav */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
-  margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.nav-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:20px;min-height:52px;flex-wrap:wrap;padding-block:6px}
-.brand{font-weight:700;letter-spacing:.01em;margin-right:auto}
-.nav a.l{color:var(--muted);text-decoration:none;font-size:14px}
-.nav a.l:hover{color:var(--fg)}
-
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;padding-block:48px 56px;align-items:start}
-.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
-.hero h1{font-size:clamp(30px,4.6vw,46px);margin-top:10px;letter-spacing:-.01em}
-.lead{margin-top:16px;color:var(--muted);max-width:56ch}
-.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chip{font-size:13px;border:1px solid var(--line);background:var(--surface);padding:3px 10px;border-radius:999px;color:var(--muted)}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.btn{font:inherit;font-size:15px;font-weight:600;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-block}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn:hover{filter:brightness(.97)}
-.note{font-size:13px;color:var(--muted);margin-top:12px}
-.qrbox{display:flex;align-items:center;gap:14px;margin-top:20px;max-width:440px}
-.qrbox img{background:#fff;padding:6px;border:1px solid var(--line);border-radius:8px;flex:none}
-.qrbox p{font-size:14px;color:var(--muted)}
-.show-fig{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
-.show-fig .ph{min-height:160px;display:grid;place-items:center;color:var(--muted);font-size:14px;background:var(--bg);border-bottom:1px solid var(--line);text-align:center;padding:12px}
-.show-fig img{display:block;width:100%;height:auto;background:var(--bg)}
-.show-fig a.imgl{display:block;border-bottom:1px solid var(--line)}
-.phones{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:16px;max-width:900px}
-.phones a.imgl{display:flex;justify-content:center;background:var(--bg);padding:12px}
-.phones img{width:auto;max-width:100%;max-height:520px;border-radius:8px;border:1px solid var(--line)}
-.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
-#archGrid a.imgl{display:flex;justify-content:center;background:var(--bg);padding:12px}
-#archGrid img{width:auto;max-width:100%;border:1px solid var(--line)}
-.sub{font-size:17px;margin-top:32px}
-.show-fig figcaption{padding:12px 16px}
-.show-fig figcaption b{display:block;font-size:15px}
-.show-fig figcaption span{font-size:14px;color:var(--muted)}
-
-/* chat */
-.phone{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 28px rgba(10,20,40,.08)}
-.phone-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
-.phone-top b{display:block;font-size:15px;line-height:1.2}
-.phone-top small{color:var(--muted);font-size:12px}
-.modebadge{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
-.msgs{background:var(--chat-bg);height:380px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+code{font-family:var(--font-mono);font-size:.9em;background:rgba(232,195,106,.12);color:var(--gold);padding:1px 6px;border-radius:5px}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px))}
+@media(min-width:900px){.wrap{padding-inline:36px}}
+section{position:relative;z-index:1}
+.sec{padding-block:clamp(72px,9vw,130px)}
+#features{padding-bottom:40px}
+/* ---- fixed layers ---- */
+#fx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.halo{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;z-index:2;pointer-events:none;
+background:radial-gradient(circle,rgba(232,195,106,.13),rgba(232,195,106,0) 62%);opacity:0;transition:opacity .4s;will-change:transform}
+.halo.on{opacity:1}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+/* ---- nav ---- */
+.nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;
+background:rgba(7,9,26,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border-bottom:1px solid rgba(232,195,106,.16)}
+.nav-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:22px;min-height:52px;
+padding-inline:max(22px,env(safe-area-inset-left,0px)) max(22px,env(safe-area-inset-right,0px));overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+@media(min-width:900px){.nav-in{padding-inline:36px}}
+.brand{font:italic 700 20px var(--font-en);color:var(--gold);margin-right:auto;letter-spacing:.01em;flex:none}
+.nav a.l{color:#cfcbe0;text-decoration:none;font-size:14px;flex:none;position:relative;padding-block:6px}
+.nav a.l::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.nav a.l:hover{color:#fff}
+.nav a.l:hover::after{transform:scaleX(1)}
+/* ---- right progress rail ---- */
+.rail{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:30;display:none;flex-direction:column;gap:15px;align-items:center;padding-block:8px}
+.rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(transparent,rgba(232,195,106,.45),transparent)}
+.rail a{position:relative;width:10px;height:15px;border-radius:2px;border:1px solid rgba(232,195,106,.75);background:rgba(7,9,26,.7);display:block;transition:all .35s}
+.rail a.on{background:var(--gold);box-shadow:0 0 14px var(--gold);height:22px}
+@media(min-width:900px){.rail{display:flex}}
+/* ---- buttons ---- */
+.btn{font:inherit;font-size:15px;font-weight:700;padding:11px 20px;border-radius:999px;border:1px solid rgba(232,195,106,.55);background:rgba(255,255,255,.05);color:var(--gold);cursor:pointer;text-decoration:none;display:inline-block;
+backdrop-filter:blur(8px);transition:transform .25s,box-shadow .25s,background .25s}
+.btn:hover{box-shadow:0 0 24px rgba(232,195,106,.35);translate:0 -2px}
+.btn.primary{background:linear-gradient(180deg,#f3d886,#d5a63f);color:#2a1d00;border-color:#f3d886}
+.btn.line{background:var(--line-green);color:var(--line-green-fg);border-color:var(--line-green)}
+.btn.line:hover{box-shadow:0 0 26px rgba(6,199,85,.45)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+/* ---- type helpers ---- */
+.kicker{font:italic 600 clamp(18px,2.3vw,26px)/1.3 var(--font-en);color:var(--gold);letter-spacing:.01em}
+.sec-h{font-family:var(--font-serif);font-weight:900;font-size:clamp(32px,5.2vw,62px);margin-top:6px;letter-spacing:.02em}
+.sec-p{color:var(--muted);margin-top:14px;max-width:62ch;font-size:clamp(15px,1.5vw,17px)}
+.sub{font-family:var(--font-serif);font-weight:700;font-size:clamp(18px,2vw,22px);margin-top:52px;color:#f3e7c4}
+.eyebrow{font-size:13px;color:var(--gold);letter-spacing:.22em;font-weight:500;margin-bottom:14px}
+/* ==========================================================================
+1. HERO
+========================================================================== */
+.hero{position:relative;z-index:1;height:100vh;height:100svh;min-height:640px;display:flex;align-items:center;padding-top:52px;overflow:hidden}
+.hero-copy{position:relative;z-index:2;padding-inline:max(24px,6vw);padding-top:20px;max-width:min(760px,54vw)}
+.t-zh{display:block;font:900 clamp(30px,3.3vw,54px)/1.25 var(--font-serif);letter-spacing:.03em;
+background:linear-gradient(180deg,#fff8e0 0%,#f0cf7c 55%,#b98d2f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 0 26px rgba(232,195,106,.32))}
+.t-en{display:block;margin-top:.32em;font:italic 600 clamp(22px,2.5vw,38px)/1.2 var(--font-en);color:#f6ecd0}
+.hero-sub{margin-top:18px;font-size:clamp(15px,1.5vw,19px);color:var(--muted);letter-spacing:.24em}
+.hero-caption{position:absolute;inset:0;z-index:2;display:flex;align-items:center;padding-inline:max(24px,6vw);padding-top:44px;pointer-events:none;opacity:0;visibility:hidden}
+.cap-zh{font:900 clamp(52px,7.6vw,120px)/1.08 var(--font-serif);letter-spacing:.04em;color:#f9efd0;margin-top:6px;text-shadow:0 0 40px rgba(232,195,106,.45)}
+.cap-sub{margin-top:14px;color:var(--muted);font-size:clamp(15px,1.5vw,19px);letter-spacing:.18em}
+.hero-hint{position:absolute;left:max(24px,6vw);bottom:max(26px,env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:12px;letter-spacing:.3em;color:rgba(236,232,220,.7);white-space:nowrap}
+.hero-hint span{width:1px;height:42px;background:linear-gradient(var(--gold),transparent);transform-origin:top;animation:hint 2.2s ease-in-out infinite}
+@keyframes hint{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media(max-width:819px){
+.hero{align-items:flex-start}
+.hero-copy,.hero-caption{max-width:none;text-align:center;padding-top:88px}
+.hero-caption{align-items:flex-start}
+.cta{justify-content:center;margin-top:20px}
+.hero-sub{letter-spacing:.2em;margin-top:12px}
+.eyebrow{letter-spacing:.14em;font-size:12px}
+.btn{padding:10px 16px;font-size:14px}
+.hero .cta .line{display:none}
+.hero-hint{display:none}
+.fab{font-size:14px;padding:10px 20px;bottom:max(14px,env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:819px) and (max-height:700px){ .hero-sub{display:none} .cta .line{display:none} }
+/* ---- intro ---- */
+.intro{padding-block:clamp(90px,14vw,190px)}
+.intro .wrap{max-width:900px;text-align:center}
+.lead{font:500 clamp(20px,2.7vw,32px)/1.95 var(--font-serif);color:#f2ead3;margin-top:18px}
+.stack{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:34px}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);padding:5px 14px;border-radius:999px;color:#d9d3bd;letter-spacing:.04em}
+/* ==========================================================================
+2. FEATURES — 五張卡翻出
+========================================================================== */
+.fgrid{display:grid;gap:22px;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:54px}
+.fcard{grid-column:span 2;perspective:1300px;min-width:0}
+.fcard:nth-child(n+4){grid-column:span 3}
+.fcard-inner{display:grid;transform-style:preserve-3d;height:100%}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;overflow:hidden;position:relative}
+.front{padding:26px 24px 24px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+border:1px solid rgba(232,195,106,.42);box-shadow:0 0 0 1px rgba(232,195,106,.06),0 0 34px rgba(232,195,106,.13),inset 0 0 50px rgba(255,255,255,.025)}
+.back{transform:rotateY(180deg);display:grid;place-content:center;text-align:center;gap:8px;border:1px solid rgba(232,195,106,.6);
+background:radial-gradient(circle at 50% 42%,rgba(232,195,106,.28),transparent 62%),
+repeating-linear-gradient(45deg,rgba(232,195,106,.13) 0 2px,transparent 2px 15px),
+repeating-linear-gradient(-45deg,rgba(232,195,106,.13) 0 2px,transparent 2px 15px),#0c1130;
+box-shadow:0 0 30px rgba(232,195,106,.2)}
+.back b{font:italic 700 36px var(--font-en);color:var(--gold)}
+.back small{letter-spacing:.4em;font-size:11px;color:#cdbf94}
+.rarity{position:absolute;top:16px;right:18px;font-size:11px;letter-spacing:.16em;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:1px 10px;background:rgba(7,9,26,.5)}
+.fcard h3{font:700 clamp(19px,1.8vw,22px) var(--font-serif);margin:14px 0 10px;color:#fbf2d6;padding-right:60px}
+.fcard p{color:#bfbccf;font-size:15px;line-height:1.8}
+.shine{position:absolute;inset:-30% -10%;pointer-events:none;background:linear-gradient(105deg,transparent 44%,rgba(255,238,175,.26) 50%,transparent 56%);transform:translateX(-130%);mix-blend-mode:screen}
+.fcard.foil .front{border-color:rgba(255,226,140,.8);box-shadow:0 0 0 1px rgba(255,226,140,.15),0 0 48px rgba(232,195,106,.3),inset 0 0 60px rgba(232,195,106,.07)}
+.fcard.foil .shine{animation:sweep 5s ease-in-out 1.8s infinite}
+@keyframes sweep{0%{transform:translateX(-130%)}38%,100%{transform:translateX(130%)}}
+@media(max-width:999px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fcard,.fcard:nth-child(n+4){grid-column:span 1}.fcard:nth-child(5){grid-column:span 2}}
+@media(max-width:639px){.fgrid{grid-template-columns:1fr}.fcard,.fcard:nth-child(n+4),.fcard:nth-child(5){grid-column:span 1}}
+/* ==========================================================================
+3. DEMO — 淺色亮場 + 聊天
+========================================================================== */
+.light-zone{--fg:#1c1d2b;--muted:#5d5b68;--line:rgba(160,120,30,.3);color:var(--fg);padding:300px 0 330px;overflow-x:clip;
+background:linear-gradient(to bottom,rgba(244,239,228,0) 0,rgba(244,239,228,.22) 70px,rgba(244,239,228,.68) 170px,#f4efe4 270px,#f4efe4 calc(100% - 270px),rgba(244,239,228,.68) calc(100% - 170px),rgba(244,239,228,.22) calc(100% - 70px),rgba(244,239,228,0) 100%)}
+.light-zone::after{content:"手氣紅不讓";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 clamp(96px,17vw,260px)/1 var(--font-serif);color:rgba(190,150,50,.075);white-space:nowrap;pointer-events:none;z-index:0}
+.light-zone .kicker{color:#a87b17}
+.light-zone .sec-h{color:#15162a}
+.light-zone .sec-p{color:var(--muted)}
+.light-zone a{color:#8d6410}
+.demo-wrap{max-width:620px;text-align:center}
+.demo-wrap .sec-p{margin-inline:auto}
+.phone{margin-top:40px;text-align:left;background:rgba(255,255,255,.76);backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);
+border:1px solid rgba(190,145,45,.6);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;
+box-shadow:0 0 0 7px rgba(232,195,106,.14),0 34px 90px rgba(80,55,0,.2),0 0 70px rgba(232,195,106,.3)}
+.phone-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(190,145,45,.28)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#0b1030;color:var(--gold);display:grid;place-items:center;font:italic 700 17px var(--font-en);flex:none}
+.phone-top b{display:block;font-size:15px;line-height:1.2;color:#15162a}
+.phone-top small{color:#6c6a77;font-size:12px}
+.modebadge{margin-left:auto;font-size:11px;padding:2px 10px;border-radius:999px;background:rgba(232,195,106,.28);color:#7a5a0e;white-space:nowrap}
+.msgs{height:400px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:11px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(240,232,214,.35))}
 .row{display:flex;gap:8px;align-items:flex-end;max-width:100%}
 .row.me{justify-content:flex-end}
-.bubble{padding:8px 12px;border-radius:16px;max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55}
-.row.bot .bubble{background:var(--bubble-bot);border-bottom-left-radius:4px}
-.row.me .bubble{background:var(--bubble-me);color:var(--bubble-me-fg);border-bottom-right-radius:4px}
-.typing{color:var(--muted);font-size:14px}
-.quick{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line);background:var(--surface)}
-.quick button{font:inherit;font-size:13px;white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
-.quick button:hover{border-color:var(--accent);color:var(--accent)}
-.compose{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)}
-.compose input{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
-.compose button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:0 16px;background:var(--bubble-me);color:var(--bubble-me-fg);cursor:pointer}
+.bubble{padding:9px 14px;border-radius:18px;max-width:84%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
+.row.bot .bubble{background:#fff;color:#1c1d2b;border:1px solid rgba(0,0,0,.06);border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(60,40,0,.06)}
+.row.me .bubble{background:#0b1030;color:#f6ecd0;border-bottom-right-radius:5px}
+.typing{color:#7b7885;font-size:14px}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:9px 14px;border-top:1px solid rgba(190,145,45,.28);background:rgba(255,255,255,.55);scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{font:inherit;font-size:13px;white-space:nowrap;border:1px solid rgba(190,145,45,.5);background:rgba(255,250,236,.9);color:#5a4309;border-radius:999px;padding:4px 14px;cursor:pointer;transition:all .2s}
+.quick button:hover{background:#0b1030;color:var(--gold);border-color:#0b1030}
+.compose{display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgba(190,145,45,.28);background:rgba(255,255,255,.7)}
+.compose input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(0,0,0,.14);background:#fff;color:#1c1d2b}
+.compose input:focus{outline:2px solid rgba(190,145,45,.6);outline-offset:0}
+.compose button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:0 20px;background:linear-gradient(180deg,#f3d886,#d5a63f);color:#2a1d00;cursor:pointer}
 .compose button:disabled{opacity:.5;cursor:default}
-.disclaimer{font-size:12px;color:var(--muted);margin-top:10px}
-
-/* sections */
-section{padding-block:48px;border-top:1px solid var(--line)}
-.sec-h{font-size:clamp(22px,3vw,28px)}
-.sec-p{color:var(--muted);margin-top:8px;max-width:64ch}
-.grid{display:grid;gap:16px;margin-top:28px}
-.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
-.card h3{font-size:17px;margin-bottom:8px}
-.card p,.card li{color:var(--muted);font-size:15px}
-.card ul{margin:8px 0 0;padding-left:18px}
-
-/* architecture */
-.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin-top:28px}
-.node{flex:1 1 170px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.node b{display:block;font-size:15px}
-.node span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
-.node.hi{border-color:var(--accent);background:var(--accent-soft)}
-.arrow{align-self:center;color:var(--muted);font-size:20px;flex:none}
-.tabs-sheet{display:flex;gap:6px;margin-top:28px;flex-wrap:wrap}
-.tab{font:inherit;font-size:14px;padding:6px 14px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px 8px 0 0;cursor:pointer}
-.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--surface);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}
-.sheet{background:var(--surface);border:1px solid var(--line);border-radius:0 10px 10px 10px;overflow-x:auto;margin-top:-1px}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
-th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
-td{font-variant-numeric:tabular-nums}
-.empty{padding:18px;color:var(--muted);font-size:14px}
-.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:#fff3dd;color:var(--warn)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pill{background:#33270f}}
-:root[data-theme="dark"] .pill{background:#33270f}
-
-/* timeline */
-.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
-.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px}
-.step-b{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;min-width:0}
-.step-b h3{font-size:16px}
-.step-b p{color:var(--muted);font-size:15px;margin-top:4px}
-.todo{font-size:13px;color:var(--warn);margin-top:6px}
-
-/* challenges */
-details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0}
-details+details{margin-top:12px}
-summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:20px}
-details[open] summary::after{content:"−"}
-.qa{padding:0 18px 16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.qa h4{margin:0 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.qa p{font-size:15px}
-.stack-list{margin-top:28px}
-
-/* code + shots */
-.dcode{padding:0 18px 18px}
-.code{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.6;margin:16px 0 0;white-space:pre}
-.shots{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:24px}
-.shot{border:1.5px dashed var(--line);border-radius:10px;min-height:200px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;font-size:14px;background:var(--surface)}
-footer{padding-block:32px 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-
-@media (max-width:860px){
-  .hero{grid-template-columns:minmax(0,1fr);padding-block:32px 40px;gap:28px}
-  .arrow{display:none}
-  .msgs{height:340px}
+.disclaimer{font-size:12px;color:#6c6a77;margin-top:12px}
+.note{font-size:13px;color:#6c6a77;margin-top:12px}
+.qrbox{display:flex;align-items:center;gap:16px;margin:34px auto 0;max-width:460px;text-align:left}
+.qrbox img{background:#fff;padding:6px;border:1px solid rgba(190,145,45,.5);border-radius:12px;flex:none;box-shadow:0 8px 28px rgba(80,55,0,.15)}
+.qrbox p{font-size:14px;color:#55535f}
+.demo-wrap .cta{justify-content:center;margin-top:20px}
+.light-zone .btn:not(.line):not(.primary){color:#7a5a0e;background:rgba(255,255,255,.6)}
+/* ==========================================================================
+4. SHOWCASE（JS 會產生 .show-fig）
+========================================================================== */
+.show-fig{margin:0;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(232,195,106,.4);border-radius:18px;overflow:hidden;min-width:0;
+box-shadow:0 0 0 1px rgba(232,195,106,.06),0 0 30px rgba(232,195,106,.12);transition:box-shadow .35s,translate .35s}
+.show-fig:hover{translate:0 -5px;box-shadow:0 0 0 1px rgba(232,195,106,.2),0 0 54px rgba(232,195,106,.3)}
+.show-fig .ph{min-height:160px;display:grid;place-items:center;color:var(--muted);font-size:14px;background:rgba(0,0,0,.25);text-align:center;padding:12px}
+.show-fig img{display:block;width:100%;height:auto}
+.show-fig a.imgl{display:block;border-bottom:1px solid rgba(232,195,106,.2)}
+.show-fig figcaption{padding:14px 18px 18px}
+.show-fig figcaption b{display:block;font:700 16px var(--font-serif);color:#fbf2d6}
+.show-fig figcaption span{font-size:14px;color:var(--muted)}
+.phones{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:20px}
+.phones a.imgl{display:flex;justify-content:center;background:rgba(0,0,0,.28);padding:14px}
+.phones img{width:auto;max-width:100%;max-height:520px;border-radius:12px;border:1px solid rgba(232,195,106,.25)}
+.grid{display:grid;gap:20px;margin-top:28px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+#archGrid a.imgl{display:flex;justify-content:center;background:rgba(0,0,0,.28);padding:14px}
+#archGrid img{width:auto;max-width:100%;border:1px solid rgba(232,195,106,.2);border-radius:6px}
+/* ==========================================================================
+5. ARCHITECTURE
+========================================================================== */
+.flow{position:relative;display:grid;gap:18px;margin-top:56px;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:clamp(28px,4vw,60px);align-items:start;padding-bottom:64px}
+.flow canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.node{position:relative;z-index:1;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.04));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border:1px solid rgba(232,195,106,.4);border-radius:16px;padding:16px 16px 18px;min-width:0;animation:nodepulse 5s ease-in-out infinite}
+.node:nth-of-type(1){animation-delay:0s}.node:nth-of-type(2){animation-delay:.9s}.node:nth-of-type(3){animation-delay:1.8s}.node:nth-of-type(4){animation-delay:2.7s}.node:nth-of-type(5){animation-delay:3.6s}
+.node:nth-of-type(even){margin-top:64px}
+.node b{display:block;font:700 16px var(--font-serif);color:#fbf2d6}
+.node span{display:block;color:#b9b6c9;font-size:13px;margin-top:6px;line-height:1.6}
+@keyframes nodepulse{0%,70%,100%{box-shadow:0 0 0 rgba(232,195,106,0)}18%{box-shadow:0 0 34px rgba(232,195,106,.5);border-color:rgba(255,226,140,.9)}}
+@media(max-width:999px){
+.flow{grid-template-columns:minmax(0,1fr);max-width:400px;margin-inline:auto;row-gap:44px;padding-bottom:0}
+.node:nth-of-type(even){margin-top:0}
+.node:nth-of-type(even){margin-left:36px}.node:nth-of-type(odd){margin-right:36px}
 }
-@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+.tabs-sheet{display:flex;gap:6px;margin-top:28px;flex-wrap:wrap}
+.tab{font:inherit;font-size:14px;padding:7px 18px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:12px 12px 0 0;cursor:pointer;transition:color .2s}
+.tab:hover{color:#fff}
+.tab[aria-selected="true"]{color:var(--gold);font-weight:700;background:rgba(232,195,106,.1);box-shadow:inset 0 2px 0 var(--gold)}
+.sheet{background:rgba(255,255,255,.04);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:0 16px 16px 16px;overflow-x:auto;margin-top:-1px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:rgba(232,195,106,.09)}
+td{font-variant-numeric:tabular-nums;color:#e3dfcf}
+.empty{padding:20px;color:var(--muted);font-size:14px}
+.pill{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;background:rgba(232,195,106,.2);color:var(--gold)}
+#architecture .disclaimer{color:#8f8da0}
+/* ==========================================================================
+6. PROCESS — 右側進度軸
+========================================================================== */
+.steps{list-style:none;margin:54px 0 0;padding:0;display:grid;gap:22px;counter-reset:s;position:relative;max-width:820px;margin-inline:auto}
+.steps::before,.steps::after{content:"";position:absolute;right:21px;top:10px;width:2px;border-radius:2px}
+.steps::before{bottom:10px;background:rgba(232,195,106,.18)}
+.steps::after{height:calc(var(--p,0)*(100% - 20px));background:linear-gradient(var(--gold),#fff1c0);box-shadow:0 0 14px var(--gold)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:start}
+.steps li::after{content:"";grid-column:2;grid-row:1;justify-self:center;margin-top:16px;width:14px;height:20px;border-radius:3px;border:1.5px solid rgba(232,195,106,.7);background:var(--bg);position:relative;z-index:1;transition:all .4s}
+.steps li.on::after{background:var(--gold);box-shadow:0 0 18px var(--gold);transform:scale(1.2)}
+.step-b{grid-column:1;grid-row:1;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(232,195,106,.3);border-radius:16px;padding:18px 22px;min-width:0;transition:border-color .4s,box-shadow .4s}
+.steps li.on .step-b{border-color:rgba(232,195,106,.65);box-shadow:0 0 30px rgba(232,195,106,.15)}
+.step-b::before{content:counter(s,decimal-leading-zero);display:block;font:italic 600 15px var(--font-en);color:var(--gold);margin-bottom:2px;letter-spacing:.08em}
+.step-b h3{font:700 clamp(16px,1.7vw,19px) var(--font-serif);color:#fbf2d6}
+.step-b p{color:#b9b6c9;font-size:15px;margin-top:6px}
+/* ==========================================================================
+7. CHALLENGES — 每題一屏
+========================================================================== */
+.qlist{margin-top:30px}
+.qscreen{min-height:min(88vh,820px);min-height:min(88svh,820px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 0;border-top:1px solid rgba(232,195,106,.14)}
+.q-no{font:italic 600 18px var(--font-en);color:var(--gold);letter-spacing:.2em}
+.q-gold{font:900 clamp(32px,6vw,78px)/1.28 var(--font-serif);margin-top:22px;max-width:15em;text-wrap:balance;letter-spacing:.02em;
+background:linear-gradient(180deg,#fff8e0 0%,#efcf7e 60%,#b98d2f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(232,195,106,.22))}
+.nb{white-space:nowrap}
+.q-title{font:500 clamp(14px,1.5vw,17px) var(--font-ui);color:var(--muted);margin-top:22px;letter-spacing:.14em}
+.qscreen details{margin-top:30px;width:100%;max-width:760px;text-align:left;background:none;border:0}
+.qscreen summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;justify-content:center;width:max-content;max-width:100%;margin:0 auto;font-weight:700;font-size:15px;color:var(--gold);padding:10px 22px;border:1px solid rgba(232,195,106,.55);border-radius:999px;background:rgba(255,255,255,.04);transition:all .25s}
+.qscreen summary::-webkit-details-marker{display:none}
+.qscreen summary::after{content:"+";font-size:20px;line-height:1}
+.qscreen details[open] summary::after{content:"−"}
+.qscreen summary:hover{box-shadow:0 0 24px rgba(232,195,106,.3)}
+.qa{margin-top:20px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.qa>div{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));backdrop-filter:blur(12px);border:1px solid rgba(232,195,106,.32);border-radius:16px;padding:18px 22px}
+.qa h4{margin:0 0 6px;font-size:12px;letter-spacing:.2em;color:var(--gold)}
+.qa p{font-size:15px;color:#d9d5c6}
+.code-h{font:700 clamp(20px,2.4vw,26px) var(--font-serif);margin-top:90px;color:#f3e7c4}
+.stack-list{margin-top:28px}
+.stack-list details{background:var(--glass);backdrop-filter:blur(12px);border:1px solid rgba(232,195,106,.3);border-radius:16px;overflow:hidden}
+.stack-list details+details{margin-top:14px}
+.stack-list summary{cursor:pointer;padding:16px 20px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center;color:#fbf2d6}
+.stack-list summary::-webkit-details-marker{display:none}
+.stack-list summary::after{content:"+";margin-left:auto;color:var(--gold);font-size:22px}
+.stack-list details[open] summary::after{content:"−"}
+.dcode{padding:0 18px 18px}
+.code{background:#050713;color:#d6e0ee;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.65;margin:4px 0 0;white-space:pre}
+/* ==========================================================================
+8. OUTRO + FAB
+========================================================================== */
+.outro{min-height:96vh;min-height:96svh;display:flex;align-items:center;justify-content:center;text-align:center;padding-block:120px 40px}
+.outro .t{font:900 clamp(44px,8vw,112px)/1.1 var(--font-serif);letter-spacing:.04em;margin-top:8px;background:linear-gradient(180deg,#fff8e0,#efcf7e 60%,#b98d2f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(232,195,106,.3))}
+.outro p.sub2{color:var(--muted);margin-top:18px;letter-spacing:.2em;font-size:clamp(14px,1.5vw,18px)}
+.outro .cta{justify-content:center;margin-top:36px}
+.outro .btn.line{font-size:17px;padding:15px 34px}
+footer{position:relative;z-index:1;padding:28px 22px calc(40px + env(safe-area-inset-bottom,0px));text-align:center;color:#8f8da0;font-size:14px;border-top:1px solid rgba(232,195,106,.14);margin-top:60px}
+.fab{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:40;transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;
+display:inline-flex;align-items:center;gap:8px;background:var(--line-green);color:var(--line-green-fg);font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:999px;
+box-shadow:0 10px 36px rgba(6,199,85,.4),0 0 0 4px rgba(6,199,85,.15);white-space:nowrap}
+.fab.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.fab:hover{filter:brightness(1.06)}
+@media(max-width:819px){ .light-zone{padding:260px 0 280px} .msgs{height:340px} .qrbox{flex-direction:column;text-align:center} }
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.hero-hint span,.fcard.foil .shine,.node{animation:none}
+.hero-caption{display:none}
+}
 </style>
 </head>
 <body>
-
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="halo" aria-hidden="true"></div>
+<nav class="rail" id="rail" aria-label="章節進度"></nav>
 <header class="nav">
-  <div class="nav-in">
-    <span class="brand">Sho-time </span>
-    <a class="l" href="#demo">試玩</a>
-    <a class="l" href="#features">功能</a>
-    <a class="l" href="#showcase">功能展示</a>
-    <a class="l" href="#architecture">架構</a>
-    <a class="l" href="#process">製作過程</a>
-    <a class="l" href="#challenges">難題與解法</a>
-  </div>
+<div class="nav-in">
+<span class="brand">Sho-time球員卡</span>
+<a class="l" href="#features">功能</a>
+<a class="l" href="#demo">試玩</a>
+<a class="l" href="#showcase">功能展示</a>
+<a class="l" href="#architecture">架構</a>
+<a class="l" href="#process">製作過程</a>
+<a class="l" href="#challenges">難題與解法</a>
+</div>
 </header>
-
-<main class="wrap">
-  <div class="hero" id="demo">
-    <div>
-      <div class="eyebrow">期末專題 · LINE 官方帳號 × Gemini</div>
-      <h1>球員卡專屬 AI 商店機器人</h1>
-      <p class="lead">結合 LINE 官方帳號、Google Apps Script、Google 試算表與 Gemini AI 的零成本客服與接單系統。機器人會讀取店家知識庫回答問題、記得上下文，並把買家的購買意願自動登記到訂單表。</p>
-      <div class="stack">
-        <span class="chip">LINE Official Account</span><span class="chip">Google Apps Script</span><span class="chip">Google Sheets</span><span class="chip">Gemini API</span>
-      </div>
-      <div class="cta">
-        <a class="btn primary" href="#chat-input" id="goChat">在右邊直接模擬官方LINE聊天</a>
-        <a class="btn" id="lineBtn" href="#" target="_blank" rel="noopener">開啟真實 LINE 官方帳號</a>
-      </div>
-      <p class="note" id="lineNote">真實 LINE 連結尚未設定。</p>
-      <div class="qrbox">
-        <img src="data:image/png;base64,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" width="112" height="112" alt="Sho-time LINE 官方帳號 QR code">
-        <p>用手機掃描或點上方按鈕，就能加入真正的官方帳號，和小翔對話。</p>
-      </div>
-      <p class="note">試試看：問運費、問團拆規則，或說「我想訂 1 盒 Chrome」，然後切到下方「Orders」分頁看訂單怎麼被登記。</p>
-    </div>
-
-    <div>
-      <div class="phone" aria-label="小翔聊天視窗">
-        <div class="phone-top">
-          <div class="avatar" aria-hidden="true">S</div>
-          <div><b>Sho-time 球卡商店</b><small>店長</small></div>
-          <span class="modebadge" id="modeBadge">關鍵字展示</span>
-        </div>
-        <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
-        <div class="quick" id="quick"></div>
-        <form class="compose" id="form" autocomplete="off">
-          <input id="chat-input" type="text" placeholder="輸入訊息…" aria-label="輸入訊息" maxlength="200">
-          <button type="submit" id="sendBtn">傳送</button>
-        </form>
-      </div>
-      <p class="disclaimer" id="disclaimer">這是網頁內的關鍵字展示版，回覆為事先設定好的內容，任何人都能操作。真正由 Gemini 回覆的小翔，請用上方按鈕加入官方帳號。</p>
-    </div>
-  </div>
-
-  <section id="features">
-    <h2 class="sec-h">五個核心功能</h2>
-    <p class="sec-p">每項功能都對應試算表中的一個分頁或一段處理流程。</p>
-    <div class="grid g3">
-      <div class="card"><h3>人設化互動</h3><p>「元氣見習小店長——小翔」用活潑語氣與顏文字回覆，懂「大物」「團拆 Break」「限編卡」「手氣紅不讓」等球員卡圈用語。</p></div>
-      <div class="card"><h3>專屬知識庫</h3><p>回答前即時讀取 <code>Knowledge</code> 分頁，營業時間、運費、團拆規則、鑑定卡與卡況政策都以店規為準。改試算表就能更新，不用改程式。</p></div>
-      <div class="card"><h3>短期對話記憶</h3><p>讀取同一位買家最近幾則對話。買家先說「想訂 1 盒卡盒」，下一句才補「Chrome」，小翔也能接得上。</p></div>
-      <div class="card"><h3>自動登記訂單</h3><p>Gemini 在背景解析商品名稱與數量，寫入 <code>Orders</code>，附上時間、User ID 與「待老闆確認」狀態。</p></div>
-      <div class="card"><h3>完整留存與備援</h3><p><code>Logs</code> 記錄每筆提問與回覆。遇到 503 時自動切換備援的 Gemini 模型，客服不中斷。</p></div>
-    </div>
-  </section>
-
-  <section id="showcase">
-    <h2 class="sec-h">功能展示</h2>
-    <p class="sec-p">正式 LINE 官方帳號與後台的實際畫面。點圖片可以開大圖。</p>
-    <h3 class="sub">客人端：手機上的 LINE</h3>
-    <div class="phones" id="showPhones"></div>
-    <h3 class="sub">老闆端：LINE Official Account Manager 後台</h3>
-    <div class="grid g2" id="showWide" style="margin-top:16px"></div>
-  </section>
-
-  <section id="architecture">
-    <h2 class="sec-h">系統架構與資料表</h2>
-    <p class="sec-p">一則 LINE 訊息進來後的處理順序。下方的試算表預覽會隨你在聊天視窗的操作即時更新。</p>
-    <div class="flow">
-      <div class="node"><b>買家</b><span>在 LINE 傳訊息</span></div><div class="arrow">→</div>
-      <div class="node"><b>GAS Webhook</b><span>接收訊息、整理上下文</span></div><div class="arrow">→</div>
-      <div class="node"><b>Google 試算表</b><span>讀 Knowledge、最近對話</span></div><div class="arrow">→</div>
-      <div class="node"><b>Gemini</b><span>人設回覆＋解析購買意圖，503 時換備援模型</span></div><div class="arrow">→</div>
-      <div class="node"><b>寫回與回覆</b><span>寫入 Logs、Orders，回覆 LINE</span></div>
-    </div>
-
-    <h3 class="sub">實際試算表畫面</h3>
-    <div class="grid" id="archGrid" style="margin-top:16px"></div>
-
-    <h3 class="sub">互動預覽：在上方聊天，這裡會即時更新</h3>
-    <div class="tabs-sheet" role="tablist" id="tabs"></div>
-    <div class="sheet" id="sheet" role="tabpanel"></div>
-    <p class="disclaimer">預覽中的 Knowledge 與正式試算表內容相同。</p>
-  </section>
-
-  <section id="process">
-    <h2 class="sec-h">製作過程</h2>
-    <p class="sec-p">從需求到上線的順序。</p>
-    <ol class="steps">
-      <li><div class="step-b"><h3>訂出需求與人設</h3><p>決定AI店長的語氣、要回答哪些店規、要記錄哪些資料。</p><div class="todo"></div></div></li>
-      <li><div class="step-b"><h3>建立 LINE 官方帳號並接上 GAS Webhook</h3><p>把 GAS 部署成網路應用程式，填入 LINE 的 Webhook URL。</p><div class="todo"></div></div></li>
-      <li><div class="step-b"><h3>建立試算表與 Knowledge 知識庫</h3><p>以 Knowledge、Orders、Logs 三個分頁分工，知識內容與程式分開。</p><div class="todo"></div></div></li>
-      <li><div class="step-b"><h3>串接 Gemini 並寫入人設提示詞</h3><p>把知識庫與人設組成提示詞，交給 Gemini 產生回覆。</p><div class="todo"></div></div></li>
-      <li><div class="step-b"><h3>加入短期記憶</h3><p>從 Logs 取同一位買家最近幾則對話，一起送給 Gemini。</p><div class="todo"></div></div></li>
-      <li><div class="step-b"><h3>購買意圖辨識與自動登記</h3><p>要求 Gemini 回傳商品與數量，程式再寫入 Orders。</p><div class="todo"></div></div></li>
-      <li><div class="step-b"><h3>備援機制與測試</h3><p>設定多組模型輪詢，用不同說法反覆測試。</p><div class="todo"></div></div></li>
-    </ol>
-
-  </section>
-
-  <section id="challenges">
-    <h2 class="sec-h">實作過程中遇到的難題與解決方式</h2>
-    <p class="sec-p"></p>
-    <div class="stack-list">
-      <details open><summary>尖峰時段 Gemini 回傳 503</summary>
-        <div class="qa"><div><h4>問題</h4><p>單一模型忙碌時回覆失敗，買家會等不到答案。</p></div><div><h4>解法</h4><p>準備多組模型清單，失敗就換下一個，全部失敗才回覆保底訊息。</p></div></div>
-      </details>
-      <details><summary>買家分兩句話表達需求</summary>
-        <div class="qa"><div><h4>問題</h4><p>只看單句訊息時，AI會重複詢問已經說過的資訊。</p></div><div><h4>解法</h4><p>每次回覆前讀取該 User ID 最近幾則紀錄，一併放進提示詞。</p></div></div>
-      </details>
-      <details><summary>把自然語言變成可統計的訂單</summary>
-        <div class="qa"><div><h4>問題</h4><p>買家說法千變萬化，無法直接寫入表格欄位。</p></div><div><h4>解法</h4><p>要求 Gemini 以固定格式回傳商品名稱與數量，程式解析後才寫入 Orders。</p></div></div>
-      </details>
-      <details><summary>店規常常變動</summary>
-        <div class="qa"><div><h4>問題</h4><p>把規則寫死在程式裡，每次修改都要重新部署。</p></div><div><h4>解法</h4><p>規則放在 Knowledge 分頁，每次回覆時才讀取。</p></div></div>
-      </details>
-    </div>
-
-    <h3 style="margin-top:40px;font-size:18px">核心程式碼（Google Apps Script）</h3>
-    <p class="sec-p">以下節錄自實際程式，金鑰與試算表 ID 已隱藏。</p>
-    <div class="stack-list">
-      <details open><summary>主流程：一則訊息的六個步驟</summary>
+<main>
+<!-- 1 · HERO -->
+<section class="hero" id="top">
+<div class="hero-copy">
+<div class="eyebrow">期末專題 · LINE 官方帳號 × Gemini</div>
+<h1><span class="t-zh">異質資料庫整合<br>串接大語言模型 API</span><span class="t-en">Sho-time</span></h1>
+<p class="hero-sub">球員卡專屬 AI 商店機器人</p>
+</div>
+</div>
+<div class="hero-caption" aria-hidden="false">
+<div class="cap-in">
+<p class="kicker">Analysis</p>
+<h2 class="cap-zh">解析全過程</h2>
+<p class="cap-sub">想法 規劃 架構 開發 測試 上線</p>
+</div>
+</div>
+<div class="hero-hint" aria-hidden="true">往下捲，撕開卡包<span></span></div>
+</section>
+<!-- intro -->
+<section class="intro" id="intro">
+<div class="wrap">
+<p class="kicker" data-reveal>One pack. One shopkeeper.</p>
+<p class="lead" data-reveal>結合 LINE 官方帳號、Google Apps Script、Google 試算表與 Gemini AI 的零成本客服與接單系統。機器人會讀取店家知識庫回答問題、記得上下文，並把買家的購買意願自動登記到訂單表。</p>
+<div class="stack" data-reveal>
+<span class="chip">LINE Official Account</span><span class="chip">Google Apps Script</span><span class="chip">Google Sheets</span><span class="chip">Gemini API</span>
+</div>
+</div>
+</section>
+<!-- 2 · FEATURES -->
+<section class="sec" id="features">
+<div class="wrap">
+<p class="kicker" data-reveal>Five cards, five pulls.</p>
+<h2 class="sec-h" data-reveal>五個核心功能</h2>
+<p class="sec-p" data-reveal>每項功能都對應試算表中的一個分頁或一段處理流程。</p>
+<div class="fgrid" id="fgrid">
+<div class="fcard"><div class="fcard-inner">
+<div class="face back"><b>Sho-time</b><small>SERIES 01</small></div>
+<div class="face front"><span class="rarity">真實感</span><h3>人設化互動</h3><p>「元氣見習小店長——小翔」用活潑語氣與顏文字回覆，懂「大物」「團拆 Break」「限編卡」「手氣紅不讓」等球員卡圈用語。</p><i class="shine"></i></div>
+</div></div>
+<div class="fcard"><div class="fcard-inner">
+<div class="face back"><b>Sho-time</b><small>SERIES 01</small></div>
+<div class="face front"><span class="rarity">建立知識</span><h3>專屬知識庫</h3><p>回答前即時讀取 <code>Knowledge</code> 分頁，營業時間、運費、團拆規則、鑑定卡與卡況政策都以店規為準。改試算表就能更新，不用改程式。</p><i class="shine"></i></div>
+</div></div>
+<div class="fcard foil"><div class="fcard-inner">
+<div class="face back"><b>Sho-time</b><small>SERIES 01</small></div>
+<div class="face front"><span class="rarity">連貫性</span><h3>短期對話記憶</h3><p>讀取同一位買家最近幾則對話。買家先說「想訂 1 盒卡盒」，下一句才補「Chrome」，小翔也能接得上。</p><i class="shine"></i></div>
+</div></div>
+<div class="fcard foil"><div class="fcard-inner">
+<div class="face back"><b>Sho-time</b><small>SERIES 01</small></div>
+<div class="face front"><span class="rarity">自動化</span><h3>自動登記訂單</h3><p>Gemini 在背景解析商品名稱與數量，寫入 <code>Orders</code>，附上時間、User ID 與「待老闆確認」狀態。</p><i class="shine"></i></div>
+</div></div>
+<div class="fcard foil"><div class="fcard-inner">
+<div class="face back"><b>Sho-time</b><small>SERIES 01</small></div>
+<div class="face front"><span class="rarity">備援機制</span><h3>完整留存與備援</h3><p><code>Logs</code> 記錄每筆提問與回覆。遇到 503 時自動切換備援的 Gemini 模型，客服不中斷。</p><i class="shine"></i></div>
+</div></div>
+</div>
+</div>
+</section>
+<!-- 3 · DEMO (light) -->
+<section class="light-zone" id="demo">
+<div class="wrap demo-wrap">
+<p class="kicker" data-reveal>Your turn to chat.</p>
+<h2 class="sec-h" data-reveal>試玩AI官方LINE</h2>
+<p class="sec-p" data-reveal>試試看：問運費、問團拆規則，或說「我想訂 1 盒 Chrome」，然後切到下方「Orders」分頁看訂單怎麼被登記。</p>
+<div class="phone" aria-label="AI官方LINE聊天視窗">
+<div class="phone-top">
+<div class="avatar" aria-hidden="true">S</div>
+<div><b>Sho-time 球卡商店</b><small>店長</small></div>
+<span class="modebadge" id="modeBadge">關鍵字展示</span>
+</div>
+<div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+<div class="quick" id="quick"></div>
+<form class="compose" id="form" autocomplete="off">
+<input id="chat-input" type="text" placeholder="輸入訊息…" aria-label="輸入訊息" maxlength="200">
+<button type="submit" id="sendBtn">傳送</button>
+</form>
+</div>
+<p class="disclaimer" id="disclaimer">這是網頁內的關鍵字展示版，回覆為事先設定好的內容，任何人都能操作。真正由 Gemini 回覆，請用上方按鈕加入官方帳號。</p>
+<div class="qrbox">
+<img src="data:image/png;base64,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" width="112" height="112" alt="Sho-time LINE 官方帳號 QR code">
+<p>用手機掃描或點下方按鈕，就能加入真正的官方帳號，和AI官方LINE對話。</p>
+</div>
+<div class="cta"><a class="btn line js-line" href="#" target="_blank" rel="noopener">開啟真實 LINE 官方帳號</a></div>
+<p class="note" id="lineNote">真實 LINE 連結尚未設定。</p>
+</div>
+</section>
+<!-- 4 · SHOWCASE -->
+<section class="sec" id="showcase">
+<div class="wrap">
+<p class="kicker" data-reveal>Behind the glass.</p>
+<h2 class="sec-h" data-reveal>功能展示</h2>
+<p class="sec-p" data-reveal>正式 LINE 官方帳號與後台的實際畫面。點圖片可以開大圖。</p>
+<h3 class="sub">客人端：手機上的 LINE</h3>
+<div class="phones" id="showPhones"></div>
+<h3 class="sub">老闆端：LINE Official Account Manager 後台</h3>
+<div class="grid g2" id="showWide"></div>
+</div>
+</section>
+<!-- 5 · ARCHITECTURE -->
+<section class="sec" id="architecture">
+<div class="wrap">
+<p class="kicker" data-reveal>How a message travels.</p>
+<h2 class="sec-h" data-reveal>系統架構與資料表</h2>
+<p class="sec-p" data-reveal>一則 LINE 訊息進來後的處理順序。下方的試算表預覽會隨你在聊天視窗的操作即時更新。</p>
+<div class="flow" id="flow">
+<canvas id="flowfx" aria-hidden="true"></canvas>
+<div class="node"><b>買家</b><span>在 LINE 傳訊息</span></div>
+<div class="node"><b>GAS Webhook</b><span>接收訊息、整理上下文</span></div>
+<div class="node"><b>Google 試算表</b><span>讀 Knowledge、最近對話</span></div>
+<div class="node"><b>Gemini</b><span>人設回覆＋解析購買意圖，503 時換備援模型</span></div>
+<div class="node"><b>寫回與回覆</b><span>寫入 Logs、Orders，回覆 LINE</span></div>
+</div>
+<h3 class="sub">實際試算表畫面</h3>
+<div class="grid" id="archGrid"></div>
+<h3 class="sub">互動預覽：在上方聊天，這裡會即時更新</h3>
+<div class="tabs-sheet" role="tablist" id="tabs"></div>
+<div class="sheet" id="sheet" role="tabpanel"></div>
+<p class="disclaimer">預覽中的 Knowledge 與正式試算表內容相同。</p>
+</div>
+</section>
+<!-- 6 · PROCESS -->
+<section class="sec" id="process">
+<div class="wrap">
+<p class="kicker" data-reveal>Seven steps, one pull.</p>
+<h2 class="sec-h" data-reveal>製作過程</h2>
+<p class="sec-p" data-reveal>從需求到上線的順序。</p>
+<ol class="steps" id="steps">
+<li><div class="step-b"><h3>訂出需求與人設</h3><p>決定AI店長的語氣、要回答哪些店規、要記錄哪些資料。</p></div></li>
+<li><div class="step-b"><h3>建立 LINE 官方帳號並接上 GAS Webhook</h3><p>把 GAS 部署成網路應用程式，填入 LINE 的 Webhook URL。</p></div></li>
+<li><div class="step-b"><h3>建立試算表與 Knowledge 知識庫</h3><p>以 Knowledge、Orders、Logs 三個分頁分工，知識內容與程式分開。</p></div></li>
+<li><div class="step-b"><h3>串接 Gemini 並寫入人設提示詞</h3><p>把知識庫與人設組成提示詞，交給 Gemini 產生回覆。</p></div></li>
+<li><div class="step-b"><h3>加入短期記憶</h3><p>從 Logs 取同一位買家最近幾則對話，一起送給 Gemini。</p></div></li>
+<li><div class="step-b"><h3>購買意圖辨識與自動登記</h3><p>要求 Gemini 回傳商品與數量，程式再寫入 Orders。</p></div></li>
+<li><div class="step-b"><h3>備援機制與測試</h3><p>設定多組模型輪詢，用不同說法反覆測試。</p></div></li>
+</ol>
+</div>
+</section>
+<!-- 7 · CHALLENGES -->
+<section class="sec" id="challenges" style="padding-bottom:clamp(40px,6vw,80px)">
+<div class="wrap">
+<p class="kicker" data-reveal>Every miss, a lesson.</p>
+<h2 class="sec-h" data-reveal>實作過程中遇到的難題與解決方式</h2>
+<div class="qlist">
+<article class="qscreen">
+<div class="q-no">01</div>
+<p class="q-gold">忙線？<span class="nb">那就換個模型接球。</span></p>
+<h3 class="q-title">尖峰時段 Gemini 回傳 503</h3>
+<details><summary>看問題與解法</summary>
+<div class="qa"><div><h4>問題</h4><p>單一模型忙碌時回覆失敗，買家會等不到答案。</p></div><div><h4>解法</h4><p>準備多組模型清單，失敗就換下一個，全部失敗才回覆保底訊息。</p></div></div>
+</details>
+</article>
+<article class="qscreen">
+<div class="q-no">02</div>
+<p class="q-gold">話只說一半，<span class="nb">AI官方LINE也接得住。</span></p>
+<h3 class="q-title">買家分兩句話表達需求</h3>
+<details><summary>看問題與解法</summary>
+<div class="qa"><div><h4>問題</h4><p>只看單句訊息時，AI會重複詢問已經說過的資訊。</p></div><div><h4>解法</h4><p>每次回覆前讀取該 User ID 最近幾則紀錄，一併放進提示詞。</p></div></div>
+</details>
+</article>
+<article class="qscreen">
+<div class="q-no">03</div>
+<p class="q-gold">千變萬化的說法，<span class="nb">只留下一張訂單。</span></p>
+<h3 class="q-title">把自然語言變成可統計的訂單</h3>
+<details><summary>看問題與解法</summary>
+<div class="qa"><div><h4>問題</h4><p>買家說法千變萬化，無法直接寫入表格欄位。</p></div><div><h4>解法</h4><p>要求 Gemini 以固定格式回傳商品名稱與數量，程式解析後才寫入 Orders。</p></div></div>
+</details>
+</article>
+<article class="qscreen">
+<div class="q-no">04</div>
+<p class="q-gold">規則寫在表裡，<span class="nb">不寫死在程式裡。</span></p>
+<h3 class="q-title">店規常常變動</h3>
+<details><summary>看問題與解法</summary>
+<div class="qa"><div><h4>問題</h4><p>把規則寫死在程式裡，每次修改都要重新部署。</p></div><div><h4>解法</h4><p>規則放在 Knowledge 分頁，每次回覆時才讀取。</p></div></div>
+</details>
+</article>
+</div>
+<h3 class="code-h">核心程式碼（Google Apps Script）</h3>
+<p class="sec-p" style="margin-top:8px">以下節錄自實際程式，金鑰與試算表 ID 已隱藏。</p>
+<div class="stack-list">
+<details open><summary>主流程：一則訊息的六個步驟</summary>
 <div class="dcode"><pre class="code" style="margin:0">// 金鑰與 ID 已隱藏
 const CHANNEL_ACCESS_TOKEN = '（已隱藏）';
 const GEMINI_API_KEY = '（已隱藏）';
 const SPREADSHEET_ID = '（已隱藏）';
-
 // doPost(e) 收到 LINE 的文字訊息後：
-const knowledgeBaseText = getKnowledgeBaseData();           // 1. 讀取 Knowledge 分頁
-const chatHistoryText = getRecentChatHistory(userId, 4);    // 2. 讀取該客人最近 4 筆對話
+const knowledgeBaseText = getKnowledgeBaseData(); // 1. 讀取 Knowledge 分頁
+const chatHistoryText = getRecentChatHistory(userId, 4); // 2. 讀取該客人最近 4 筆對話
 const aiResult = callGeminiApi(userMessage, knowledgeBaseText, chatHistoryText); // 3. 呼叫 Gemini
-
 if (aiResult.isOrder &amp;&amp; aiResult.items &amp;&amp; aiResult.items.length &gt; 0) {
-  logOrderToSheet(timestamp, userId, aiResult.items, userMessage);  // 4. 寫入 Orders
+logOrderToSheet(timestamp, userId, aiResult.items, userMessage); // 4. 寫入 Orders
 }
-logToSheet(timestamp, userId, userMessage, aiResult.reply);         // 5. 寫入 Logs
-replyLineMessage(replyToken, aiResult.reply);                       // 6. 回覆 LINE</pre></div>
-      </details>
-      <details><summary>短期記憶：讀取同一位客人的最近對話</summary>
+logToSheet(timestamp, userId, userMessage, aiResult.reply); // 5. 寫入 Logs
+replyLineMessage(replyToken, aiResult.reply); // 6. 回覆 LINE</pre></div>
+</details>
+<details><summary>短期記憶：讀取同一位客人的最近對話</summary>
 <div class="dcode"><pre class="code" style="margin:0">function getRecentChatHistory(userId, limit) {
-  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Logs');
-  if (!sheet) return '（無歷史對話）';
-
-  const data = sheet.getDataRange().getValues();
-  let userLogs = [];
-
-  // 從最後一列往前找同一個 userId 的對話
-  for (let i = data.length - 1; i &gt;= 1; i--) {
-    if (data[i][1] === userId) {
-      userLogs.unshift(`客人說：${data[i][2]}\n小翔回：${data[i][3]}`);
-      if (userLogs.length &gt;= limit) break;
-    }
-  }
-  return userLogs.length &gt; 0 ? userLogs.join('\n---\n') : '（這是新對話的第一句）';
+const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Logs');
+if (!sheet) return '（無歷史對話）';
+const data = sheet.getDataRange().getValues();
+let userLogs = [];
+// 從最後一列往前找同一個 userId 的對話
+for (let i = data.length - 1; i &gt;= 1; i--) {
+if (data[i][1] === userId) {
+userLogs.unshift(`客人說：${data[i][2]}\nAI官方LINE回：${data[i][3]}`);
+if (userLogs.length &gt;= limit) break;
+}
+}
+return userLogs.length &gt; 0 ? userLogs.join('\n---\n') : '（這是新對話的第一句）';
 }</pre></div>
-      </details>
-      <details><summary>多模型備援：遇到 503 或 429 自動換模型</summary>
+</details>
+<details><summary>多模型備援：遇到 503 或 429 自動換模型</summary>
 <div class="dcode"><pre class="code" style="margin:0">const FALLBACK_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-3.5-flash',
-  'gemini-4-argon'
+'gemini-3.5-flash-lite',
+'gemini-3.1-flash-lite',
+'gemini-3.5-flash',
+'gemini-4-argon'
 ];
-
 // 整份清單最多輪兩圈
 for (let round = 1; round &lt;= 2; round++) {
-  for (let i = 0; i &lt; FALLBACK_MODELS.length; i++) {
-    const model = FALLBACK_MODELS[i];
-    const response = UrlFetchApp.fetch(geminiUrl(model), options);
-    const responseCode = response.getResponseCode();
-
-    if (responseCode === 200) { /* 解析 JSON 並回傳 reply、isOrder、items */ }
-
-    if (responseCode === 503 || responseCode === 429) {
-      Utilities.sleep(2000);   // 伺服器忙碌，等 2 秒換下一個模型
-      continue;
-    }
-  }
+for (let i = 0; i &lt; FALLBACK_MODELS.length; i++) {
+const model = FALLBACK_MODELS[i];
+const response = UrlFetchApp.fetch(geminiUrl(model), options);
+const responseCode = response.getResponseCode();
+if (responseCode === 200) { /* 解析 JSON 並回傳 reply、isOrder、items */ }
+if (responseCode === 503 || responseCode === 429) {
+Utilities.sleep(2000); // 伺服器忙碌，等 2 秒換下一個模型
+continue;
+}
+}
 }
 // 全部失敗：回覆保底訊息，請客人再傳一次</pre></div>
-      </details>
-      <details><summary>人設與訂單登記規則（提示詞重點）</summary>
+</details>
+<details><summary>人設與訂單登記規則（提示詞重點）</summary>
 <div class="dcode"><pre class="code" style="margin:0">【角色設定】元氣見習小店長「小翔」，自稱小翔，語尾帶「唷～」「吶！」，使用顏文字與 ⚾🏀
-
 【重要交易與登記規則】
 1. 結合上下文理解：客人先說「我想訂購1盒卡盒」，下一句只說「Chrome」，
-   就是確定要訂購「Topps Chrome 1盒」，不要重複發問。
+就是確定要訂購「Topps Chrome 1盒」，不要重複發問。
 2. 有明確購買意願：isOrder = true，把商品與數量填入 items。
 3. 資訊不完整：只說想買卡盒、沒說系列，就追問系列，isOrder = false。
 4. 一般詢問或閒聊：依知識庫回答，不登記訂單。
-
 【輸出格式】純 JSON：
 { "reply": "...", "isOrder": true/false,
-  "items": [ { "product": "...", "quantity": 1 } ] }</pre></div>
-      </details>
-    </div>
-  </section>
-
-  <footer>期末專題展示 · Sho-time</footer>
+"items": [ { "product": "...", "quantity": 1 } ] }</pre></div>
+</details>
+</div>
+</div>
+</section>
+<!-- 8 · OUTRO -->
+<section class="outro" id="outro">
+<div class="wrap">
+<p class="kicker" data-reveal>Come say hi.</p>
+<h2 class="t" data-reveal>來跟AI官方LINE聊聊</h2>
+<p class="sub2" data-reveal>手氣紅不讓，下一張就是你的大物。</p>
+<div class="cta" data-reveal><a class="btn line js-line" href="#" target="_blank" rel="noopener">加入 LINE 官方帳號</a></div>
+</div>
+</section>
+<footer>期末專題展示 · Sho-time</footer>
 </main>
-
+<a class="fab js-line" id="fab" href="#" target="_blank" rel="noopener">跟AI官方LINE聊聊 · 加入 LINE</a>
 <script>
 (function(){
-  // ---- editable content -------------------------------------------------
-  // LINE 官方帳號加好友連結（由你提供的 QR code 解出）
-  var LINE_URL = "https://line.me/R/ti/p/%40374xuhlb";
-
-  // ==== 圖片設定 ========================================================
-  // 圖片放在發佈時一起附上的 img/ 資料夾，src 填 "img/檔名" 即可。
-  // title：卡片標題　desc：一句說明（可自行修改）　src：圖片位址（留空 = 顯示空框）
-  // kind：phone = 手機直式畫面（客人端）、wide = 橫式畫面（後台）
-  var SHOWCASE = [
-    { kind:"phone", title:"智能對話內容",       desc:"客人在 LINE 問「介紹一下你們店」，小翔依知識庫介紹主打項目、熱門球星與 Topps、Panini 系列。", src:"img/chat.webp" },
-    { kind:"phone", title:"官方帳號首頁",       desc:"「Ann球員卡商店」官方帳號首頁，客人從這裡加入好友並開始聊天。", src:"img/home.webp" },
-    { kind:"phone", title:"客人收到優惠券頁面", desc:"客人收到的「購買卡片專屬優惠折抵券」，折抵 1,000 元，有效期限至 2027/03/19。", src:"img/coupon.webp" },
-    { kind:"wide",  title:"控制面板與客人的對話紀錄", desc:"後台聊天畫面可以看到客人與小翔的對話，老闆也能隨時接手手動回覆。", src:"img/panel.webp" },
-    { kind:"wide",  title:"優惠券推播設置",     desc:"在後台建立與管理優惠券，可透過群發訊息及聊天傳送，並設定有效期間。", src:"img/push.webp" }
-  ];
-
-  // 系統架構與資料表區的試算表截圖
-  var ARCH_IMAGES = [
-    { title:"Knowledge 分頁", desc:"小翔回答前讀取的店家知識庫：店家介紹、販售品牌、交易與寄送、團拆規則、卡況與退換貨政策。", src:"img/knowledge.webp" },
-    { title:"Orders 分頁",    desc:"自動登記的買家需求，包含商品、數量與「待老闆確認」狀態。", src:"img/orders.webp" },
-    { title:"Logs 分頁",      desc:"每一筆提問與小翔回覆的完整紀錄，也能看到 Gemini 忙碌（503）時的錯誤訊息。", src:"img/logs.webp" }
-  ];
-  var KB = [
-    ["店家介紹與主營項目","歡迎來到 Sho-time 球員卡專賣！我們主打 MLB 美國職棒、NBA 籃球單卡買賣、原盒/卡包預購、團拆（Break）以及代送鑑定服務。熱門球星如大谷翔平、山本由伸、佐佐木朗希、李灝宇、Stephen Curry、Victor Wembanyama 等卡款皆有經營！"],
-    ["販售品牌與系列","主要販售 Topps（Series 1/2、Chrome、Bowman、Heritage、Finest 等）與 Panini（Prizm、Select、Optic、National Treasures 等）正版發行之球員卡與原盒。"],
-    ["交易與寄送方式","支援 7-11 賣貨便（運費 38 元，滿額享免運優惠）與超商純取貨。高單價卡款（單張超過 NT$ 3,000）皆會使用硬卡夾（Top Loader）或磁吸式卡夾（One-Touch）搭配氣泡袋加強防護包裝寄出。"],
-    ["團拆（Break）規則","我們不定期舉辦線上直播團拆（含隨隊隊伍、選隊制與整盒團拆），得標或喊單後請於指定時間內完成匯款。團拆商品拆封後，所有普卡、特卡、亮卡、限編卡與簽名卡均依對應球隊完整寄出。"],
-    ["卡況與退換貨政策","球員卡屬印刷與收藏商品，出廠細微印刷線、邊角微白或置中偏移屬原廠正常現象（默認廠損）。未拆封原盒/卡包一經拆封恕不退換；單卡售出後除寄錯商品外，不接受因主觀卡況認定之退換貨，出貨前皆可私訊索取高畫質細節照或對光影片。"]
-  ];
-  var QUICK = ["運費怎麼算？","什麼是團拆 Break？","我想訂 1 盒 Chrome","介紹一下你們店"];
-
-  // ---- helpers ------------------------------------------------------------
-  function $(id){return document.getElementById(id)}
-  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-  function nowStr(){var d=new Date();function p(n){return (n<10?"0":"")+n}return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
-
-  // LINE button
-  var lineBtn=$("lineBtn");
-  if(/^https:\/\//.test(LINE_URL)){lineBtn.href=LINE_URL;$("lineNote").textContent="想看正式版，可以加入真實的官方帳號。"}
-  else{lineBtn.addEventListener("click",function(e){e.preventDefault()});lineBtn.style.opacity=".55"}
-
-  // ---- 功能展示：依 SHOWCASE 設定產生卡片 ---------------------------------
-  function renderFigs(gridId,list){
-    var grid=$(gridId);
-    list.forEach(function(it){
-      var fig=el("figure","show-fig");
-      var ok=/^(data:image\/|https:\/\/|\/_blob\/|img\/)/.test(it.src||"");
-      var holder;
-      // 圖片無法內嵌顯示時的替代卡面：有網址就給「開啟原圖」連結，沒網址就顯示空框
-      function placeholder(){
-        var p=el("div","ph");
-        if(ok){
-          var l=el("a",null,"開啟原圖：「"+it.title+"」");l.href=it.src;l.target="_blank";l.rel="noopener";p.appendChild(l);
-        }else{p.textContent="尚未放入圖片："+it.title}
-        return p;
-      }
-      if(ok){
-        var a=el("a","imgl");a.href=it.src;a.target="_blank";a.rel="noopener";
-        var img=document.createElement("img");img.src=it.src;img.alt=it.title;img.loading="lazy";
-        // 圖片載入失敗（例如網址被擋）時，改顯示空框
-        img.addEventListener("error",function(){a.replaceWith(placeholder())});
-        a.appendChild(img);holder=a;
-      }else{holder=placeholder()}
-      fig.appendChild(holder);
-      var cap=el("figcaption");cap.appendChild(el("b",null,it.title));cap.appendChild(el("span",null,it.desc));
-      fig.appendChild(cap);grid.appendChild(fig);
-    });
-  }
-  renderFigs("showPhones",SHOWCASE.filter(function(x){return x.kind==="phone"}));
-  renderFigs("showWide",SHOWCASE.filter(function(x){return x.kind==="wide"}));
-  renderFigs("archGrid",ARCH_IMAGES);
-
-  // ---- sheets preview -----------------------------------------------------
-  var orders=[], logs=[];
-  var sheets={
-    Knowledge:{cols:["項目","內容"],rows:function(){return KB}},
-    Orders:{cols:["登記時間","User ID","想買的商品 / 卡盒名稱","數量","原始訊息","處理狀態"],rows:function(){return orders}},
-    Logs:{cols:["時間","User ID","使用者訊息","Gemini 回應"],rows:function(){return logs}}
-  };
-  var curTab="Knowledge";
-  function renderTabs(){
-    var t=$("tabs");t.textContent="";
-    Object.keys(sheets).forEach(function(name){
-      var b=el("button","tab",name);b.type="button";b.setAttribute("role","tab");
-      b.setAttribute("aria-selected",String(name===curTab));
-      b.addEventListener("click",function(){curTab=name;renderTabs();renderSheet()});
-      t.appendChild(b);
-    });
-  }
-  function renderSheet(){
-    var s=sheets[curTab],box=$("sheet");box.textContent="";
-    var rows=s.rows();
-    if(!rows.length){box.appendChild(el("div","empty",curTab==="Orders"?"還沒有訂單。在聊天視窗說「我想訂 1 盒 Chrome」試試看。":"還沒有紀錄。在聊天視窗傳一則訊息試試看。"));return}
-    var tb=el("table"),th=el("thead"),hr=el("tr");
-    s.cols.forEach(function(c){hr.appendChild(el("th",null,c))});th.appendChild(hr);tb.appendChild(th);
-    var body=el("tbody");
-    rows.slice().reverse().forEach(function(r){
-      var tr=el("tr");
-      r.forEach(function(v){
-        var td=el("td");
-        if(v==="待老闆確認"){td.appendChild(el("span","pill",v))}else{td.textContent=v}
-        tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    });
-    tb.appendChild(body);box.appendChild(tb);
-  }
-  renderTabs();renderSheet();
-
-  // ---- chat ---------------------------------------------------------------
-  var msgs=$("msgs"),input=$("chat-input"),sendBtn=$("sendBtn"),form=$("form");
-  var busy=false;
-  var UID="U-demo-"+Math.random().toString(36).slice(2,6);
-
-  function addMsg(who,text){
-    var row=el("div","row "+who);row.appendChild(el("div","bubble",text));
-    msgs.appendChild(row);msgs.scrollTop=msgs.scrollHeight;return row;
-  }
-  addMsg("bot","嗨嗨～我是 Sho-time 的見習小店長小翔唷！✨ 想問運費、團拆，或是想訂卡盒，都可以直接跟小翔說吶！⚾🏀");
-  QUICK.forEach(function(q){
-    var b=el("button",null,q);b.type="button";
-    b.addEventListener("click",function(){send(q)});$("quick").appendChild(b);
-  });
-  $("goChat").addEventListener("click",function(e){e.preventDefault();input.focus();input.scrollIntoView({block:"center"})});
-
-  // ==== 關鍵字回覆（不需要任何權限或網路，所有人打開都能用）=============
-  // 客人先說想買、還沒說款式時，暫存數量，等下一句補款式（模擬正式版的上下文理解）
-  var pending=null;
-  var PRODUCTS=[
-    [/topps\s*chrome|chrome/i,"Topps Chrome"],
-    [/bowman/i,"Bowman"],
-    [/prizm/i,"Panini Prizm"],
-    [/select/i,"Panini Select"],
-    [/mosaic/i,"Panini Mosaic"],
-    [/optic/i,"Donruss Optic"],
-    [/topps/i,"Topps"]
-  ];
-  var NUM={"一":1,"兩":2,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10};
-  function findProduct(t){for(var i=0;i<PRODUCTS.length;i++){if(PRODUCTS[i][0].test(t))return PRODUCTS[i][1]}return null}
-  function findQty(t){var m=t.match(/(\d+|[一二兩三四五六七八九十])\s*(盒|箱|包|組)/);if(!m)return null;return NUM[m[1]]||parseInt(m[1],10)||null}
-  function orderReply(p,q){return "太棒啦！小翔已經幫你把【"+p+" x "+q+"】登記給老闆大人囉！請稍等老闆確認庫存與報價，祝你拆出大物唷～✨⚾🏀"}
-
-  function fallbackReply(text){
-    var t=text.replace(/\s/g,"");
-    var product=findProduct(t), qty=findQty(t);
-    var buy=/(訂|買|預購|喊單|下單)/.test(t);
-    var q;
-    // 1. 一句話講完款式與數量：直接登記
-    if(buy&&product){q=qty||1;pending=null;return {reply:orderReply(product,q),order:{item:product,qty:q}}}
-    // 2. 只說想買、沒說款式：先追問，並記住數量
-    if(buy){pending={qty:qty||1};return {reply:"好唷～小翔想先確認一下，你想找哪個系列呢？例如 Topps Chrome、Bowman、Panini Prizm 都有人問唷！✨",order:null}}
-    // 3. 上一句想買、這一句補款式：串起前後文後登記
-    if(pending&&product){q=qty||pending.qty;pending=null;return {reply:orderReply(product,q),order:{item:product,qty:q}}}
-    // 4. 一般詢問：依知識庫（KB）回答
-    pending=null;
-    var reply;
-    if(/介紹|你們賣|賣什麼/.test(t))reply=KB[0][1]+" 💕";
-    else if(/品牌|系列|有哪些/.test(t))reply=KB[1][1]+" ✨";
-    else if(/運費|寄送|賣貨便|包裝|怎麼寄/.test(t))reply=KB[2][1]+" ✨";
-    else if(/團拆|break/i.test(t))reply=KB[3][1]+" 手氣紅不讓唷～⚾🏀";
-    else if(/營業|幾點|時間|開店/.test(t))reply="營業時間小翔這邊還沒有設定，先幫你記下來，請老闆回覆你唷！💕";
-    else if(/鑑定|PSA|BGS/i.test(t))reply="小翔有提供代送鑑定服務唷！想送哪張卡、怎麼收費，我幫你請老闆回覆吶～✨";
-    else if(/卡況|退換|退貨|瑕疵/.test(t))reply=KB[4][1]+" 💕";
-    else if(/大物|限編|手氣/.test(t))reply="大物就是超稀有的簽名卡、球衣卡或限編卡啦！抽到的話小翔也要跟著尖叫吶 (≧▽≦)⚾";
-    else if(/你好|哈囉|嗨|hi|hello/i.test(t))reply="嗨嗨～我是小翔！想問運費、團拆規則，或是想訂卡盒，都可以直接說唷～✨";
-    else if(product)reply="這個系列小翔有印象唷！想訂的話跟我說「我想訂 1 盒 "+product+"」，我就幫你登記給老闆吶～✨";
-    else reply="這題小翔先記下來，等老闆回覆你唷！也可以問我運費、團拆規則或預購卡盒吶～(≧▽≦)";
-    return {reply:reply,order:null};
-  }
-
-  function send(text){
-    text=(text||"").trim();
-    if(!text||busy)return;
-    busy=true;sendBtn.disabled=true;input.value="";
-    addMsg("me",text);
-    var typing=addMsg("bot","小翔輸入中…");typing.firstChild.classList.add("typing");
-    setTimeout(function(){
-      var r=fallbackReply(text);
-      typing.remove();
-      addMsg("bot",r.reply);
-      var t=nowStr();
-      logs.push([t,UID,text,r.reply]);
-      if(r.order)orders.push([t,UID,r.order.item,String(r.order.qty),text,"待老闆確認"]);
-      renderSheet();
-      busy=false;sendBtn.disabled=false;input.focus();
-    },450);
-  }
-
-  form.addEventListener("submit",function(e){e.preventDefault();send(input.value)});
+// ---- editable content -------------------------------------------------
+// LINE 官方帳號加好友連結（由你提供的 QR code 解出）
+var LINE_URL = "https://line.me/R/ti/p/%40374xuhlb";
+// ==== 圖片設定 ========================================================
+// 圖片放在發佈時一起附上的 img/ 資料夾，src 填 "img/檔名" 即可。
+// title：卡片標題　desc：一句說明（可自行修改）　src：圖片位址（留空 = 顯示空框）
+// kind：phone = 手機直式畫面（客人端）、wide = 橫式畫面（後台）
+var SHOWCASE = [
+{ kind:"phone", title:"智能對話內容", desc:"客人在 LINE 問「介紹一下你們店」，AI官方LINE依知識庫介紹主打項目、熱門球星與 Topps、Panini 系列。", src:"img/chat.webp" },
+{ kind:"phone", title:"官方帳號首頁", desc:"「Ann球員卡商店」官方帳號首頁，客人從這裡加入好友並開始聊天。", src:"img/home.webp" },
+{ kind:"phone", title:"客人收到優惠券頁面", desc:"客人收到的「購買卡片專屬優惠折抵券」，折抵 1,000 元，有效期限至 2027/03/19。", src:"img/coupon.webp" },
+{ kind:"wide", title:"控制面板與客人的對話紀錄", desc:"後台聊天畫面可以看到客人與AI官方LINE的對話，老闆也能隨時接手手動回覆。", src:"img/panel.webp" },
+{ kind:"wide", title:"優惠券推播設置", desc:"在後台建立與管理優惠券，可透過群發訊息及聊天傳送，並設定有效期間。", src:"img/push.webp" }
+];
+// 系統架構與資料表區的試算表截圖
+var ARCH_IMAGES = [
+{ title:"Knowledge 分頁", desc:"AI官方LINE回答前讀取的店家知識庫：店家介紹、販售品牌、交易與寄送、團拆規則、卡況與退換貨政策。", src:"img/knowledge.webp" },
+{ title:"Orders 分頁", desc:"自動登記的買家需求，包含商品、數量與「待老闆確認」狀態。", src:"img/orders.webp" },
+{ title:"Logs 分頁", desc:"每一筆提問與AI官方LINE回覆的完整紀錄，也能看到 Gemini 忙碌（503）時的錯誤訊息。", src:"img/logs.webp" }
+];
+var KB = [
+["店家介紹與主營項目","歡迎來到 Sho-time 球員卡專賣！我們主打 MLB 美國職棒、NBA 籃球單卡買賣、原盒/卡包預購、團拆（Break）以及代送鑑定服務。熱門球星如大谷翔平、山本由伸、佐佐木朗希、李灝宇、Stephen Curry、Victor Wembanyama 等卡款皆有經營！"],
+["販售品牌與系列","主要販售 Topps（Series 1/2、Chrome、Bowman、Heritage、Finest 等）與 Panini（Prizm、Select、Optic、National Treasures 等）正版發行之球員卡與原盒。"],
+["交易與寄送方式","支援 7-11 賣貨便（運費 38 元，滿額享免運優惠）與超商純取貨。高單價卡款（單張超過 NT$ 3,000）皆會使用硬卡夾（Top Loader）或磁吸式卡夾（One-Touch）搭配氣泡袋加強防護包裝寄出。"],
+["團拆（Break）規則","我們不定期舉辦線上直播團拆（含隨隊隊伍、選隊制與整盒團拆），得標或喊單後請於指定時間內完成匯款。團拆商品拆封後，所有普卡、特卡、亮卡、限編卡與簽名卡均依對應球隊完整寄出。"],
+["卡況與退換貨政策","球員卡屬印刷與收藏商品，出廠細微印刷線、邊角微白或置中偏移屬原廠正常現象（默認廠損）。未拆封原盒/卡包一經拆封恕不退換；單卡售出後除寄錯商品外，不接受因主觀卡況認定之退換貨，出貨前皆可私訊索取高畫質細節照或對光影片。"]
+];
+var QUICK = ["運費怎麼算？","什麼是團拆 Break？","我想訂 1 盒 Chrome","介紹一下你們店"];
+// ---- helpers ------------------------------------------------------------
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function nowStr(){var d=new Date();function p(n){return (n<10?"0":"")+n}return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+// LINE button（新版有多顆：Hero、聊天區、結尾、浮動按鈕，都用 .js-line 一起設定）
+var lineBtns=[].slice.call(document.querySelectorAll(".js-line"));
+if(/^https:\/\//.test(LINE_URL)){lineBtns.forEach(function(b){b.href=LINE_URL});$("lineNote").textContent="想看正式版，可以加入真實的官方帳號。"}
+else{lineBtns.forEach(function(b){b.addEventListener("click",function(e){e.preventDefault()});b.style.opacity=".55"})}
+// ---- 功能展示：依 SHOWCASE 設定產生卡片 ---------------------------------
+function renderFigs(gridId,list){
+var grid=$(gridId);
+list.forEach(function(it){
+var fig=el("figure","show-fig");
+var ok=/^(data:image\/|https:\/\/|\/_blob\/|img\/)/.test(it.src||"");
+var holder;
+// 圖片無法內嵌顯示時的替代卡面：有網址就給「開啟原圖」連結，沒網址就顯示空框
+function placeholder(){
+var p=el("div","ph");
+if(ok){
+var l=el("a",null,"開啟原圖：「"+it.title+"」");l.href=it.src;l.target="_blank";l.rel="noopener";p.appendChild(l);
+}else{p.textContent="尚未放入圖片："+it.title}
+return p;
+}
+if(ok){
+var a=el("a","imgl");a.href=it.src;a.target="_blank";a.rel="noopener";
+var img=document.createElement("img");img.src=it.src;img.alt=it.title;img.loading="lazy";
+// 圖片載入失敗（例如網址被擋）時，改顯示空框
+img.addEventListener("error",function(){a.replaceWith(placeholder())});
+a.appendChild(img);holder=a;
+}else{holder=placeholder()}
+fig.appendChild(holder);
+var cap=el("figcaption");cap.appendChild(el("b",null,it.title));cap.appendChild(el("span",null,it.desc));
+fig.appendChild(cap);grid.appendChild(fig);
+});
+}
+renderFigs("showPhones",SHOWCASE.filter(function(x){return x.kind==="phone"}));
+renderFigs("showWide",SHOWCASE.filter(function(x){return x.kind==="wide"}));
+renderFigs("archGrid",ARCH_IMAGES);
+// ---- sheets preview -----------------------------------------------------
+var orders=[], logs=[];
+var sheets={
+Knowledge:{cols:["項目","內容"],rows:function(){return KB}},
+Orders:{cols:["登記時間","User ID","想買的商品 / 卡盒名稱","數量","原始訊息","處理狀態"],rows:function(){return orders}},
+Logs:{cols:["時間","User ID","使用者訊息","Gemini 回應"],rows:function(){return logs}}
+};
+var curTab="Knowledge";
+function renderTabs(){
+var t=$("tabs");t.textContent="";
+Object.keys(sheets).forEach(function(name){
+var b=el("button","tab",name);b.type="button";b.setAttribute("role","tab");
+b.setAttribute("aria-selected",String(name===curTab));
+b.addEventListener("click",function(){curTab=name;renderTabs();renderSheet()});
+t.appendChild(b);
+});
+}
+function renderSheet(){
+var s=sheets[curTab],box=$("sheet");box.textContent="";
+var rows=s.rows();
+if(!rows.length){box.appendChild(el("div","empty",curTab==="Orders"?"還沒有訂單。在聊天視窗說「我想訂 1 盒 Chrome」試試看。":"還沒有紀錄。在聊天視窗傳一則訊息試試看。"));return}
+var tb=el("table"),th=el("thead"),hr=el("tr");
+s.cols.forEach(function(c){hr.appendChild(el("th",null,c))});th.appendChild(hr);tb.appendChild(th);
+var body=el("tbody");
+rows.slice().reverse().forEach(function(r){
+var tr=el("tr");
+r.forEach(function(v){
+var td=el("td");
+if(v==="待老闆確認"){td.appendChild(el("span","pill",v))}else{td.textContent=v}
+tr.appendChild(td);
+});
+body.appendChild(tr);
+});
+tb.appendChild(body);box.appendChild(tb);
+}
+renderTabs();renderSheet();
+// ---- chat ---------------------------------------------------------------
+var msgs=$("msgs"),input=$("chat-input"),sendBtn=$("sendBtn"),form=$("form");
+var busy=false;
+var UID="U-demo-"+Math.random().toString(36).slice(2,6);
+function addMsg(who,text){
+var row=el("div","row "+who);row.appendChild(el("div","bubble",text));
+msgs.appendChild(row);msgs.scrollTop=msgs.scrollHeight;return row;
+}
+addMsg("bot","嗨嗨～我是 Sho-time 的見習小店長小翔唷！✨ 想問運費、團拆，或是想訂卡盒，都可以直接跟小翔說吶！⚾🏀");
+QUICK.forEach(function(q){
+var b=el("button",null,q);b.type="button";
+b.addEventListener("click",function(){send(q)});$("quick").appendChild(b);
+});
+[].slice.call(document.querySelectorAll("[data-gochat]")).forEach(function(b){b.addEventListener("click",function(e){e.preventDefault();input.scrollIntoView({block:"center"});input.focus({preventScroll:true})})});
+// ==== 關鍵字回覆（不需要任何權限或網路，所有人打開都能用）=============
+// 客人先說想買、還沒說款式時，暫存數量，等下一句補款式（模擬正式版的上下文理解）
+var pending=null;
+var PRODUCTS=[
+[/topps\s*chrome|chrome/i,"Topps Chrome"],
+[/bowman/i,"Bowman"],
+[/prizm/i,"Panini Prizm"],
+[/select/i,"Panini Select"],
+[/mosaic/i,"Panini Mosaic"],
+[/optic/i,"Donruss Optic"],
+[/topps/i,"Topps"]
+];
+var NUM={"一":1,"兩":2,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10};
+function findProduct(t){for(var i=0;i<PRODUCTS.length;i++){if(PRODUCTS[i][0].test(t))return PRODUCTS[i][1]}return null}
+function findQty(t){var m=t.match(/(\d+|[一二兩三四五六七八九十])\s*(盒|箱|包|組)/);if(!m)return null;return NUM[m[1]]||parseInt(m[1],10)||null}
+function orderReply(p,q){return "太棒啦！小翔已經幫你把【"+p+" x "+q+"】登記給老闆大人囉！請稍等老闆確認庫存與報價，祝你拆出大物唷～✨⚾🏀"}
+function fallbackReply(text){
+var t=text.replace(/\s/g,"");
+var product=findProduct(t), qty=findQty(t);
+var buy=/(訂|買|預購|喊單|下單)/.test(t);
+var q;
+// 1. 一句話講完款式與數量：直接登記
+if(buy&&product){q=qty||1;pending=null;return {reply:orderReply(product,q),order:{item:product,qty:q}}}
+// 2. 只說想買、沒說款式：先追問，並記住數量
+if(buy){pending={qty:qty||1};return {reply:"好唷～小翔想先確認一下，你想找哪個系列呢？例如 Topps Chrome、Bowman、Panini Prizm 都有人問唷！✨",order:null}}
+// 3. 上一句想買、這一句補款式：串起前後文後登記
+if(pending&&product){q=qty||pending.qty;pending=null;return {reply:orderReply(product,q),order:{item:product,qty:q}}}
+// 4. 一般詢問：依知識庫（KB）回答
+pending=null;
+var reply;
+if(/介紹|你們賣|賣什麼/.test(t))reply=KB[0][1]+" 💕";
+else if(/品牌|系列|有哪些/.test(t))reply=KB[1][1]+" ✨";
+else if(/運費|寄送|賣貨便|包裝|怎麼寄/.test(t))reply=KB[2][1]+" ✨";
+else if(/團拆|break/i.test(t))reply=KB[3][1]+" 手氣紅不讓唷～⚾🏀";
+else if(/營業|幾點|時間|開店/.test(t))reply="營業時間小翔這邊還沒有設定，先幫你記下來，請老闆回覆你唷！💕";
+else if(/鑑定|PSA|BGS/i.test(t))reply="小翔有提供代送鑑定服務唷！想送哪張卡、怎麼收費，我幫你請老闆回覆吶～✨";
+else if(/卡況|退換|退貨|瑕疵/.test(t))reply=KB[4][1]+" 💕";
+else if(/大物|限編|手氣/.test(t))reply="大物就是超稀有的簽名卡、球衣卡或限編卡啦！抽到的話小翔也要跟著尖叫吶 (≧▽≦)⚾";
+else if(/你好|哈囉|嗨|hi|hello/i.test(t))reply="嗨嗨～我是小翔！想問運費、團拆規則，或是想訂卡盒，都可以直接說唷～✨";
+else if(product)reply="這個系列小翔有印象唷！想訂的話跟我說「我想訂 1 盒 "+product+"」，我就幫你登記給老闆吶～✨";
+else reply="這題小翔先記下來，等老闆回覆你唷！也可以問我運費、團拆規則或預購卡盒吶～(≧▽≦)";
+return {reply:reply,order:null};
+}
+function send(text){
+text=(text||"").trim();
+if(!text||busy)return;
+busy=true;sendBtn.disabled=true;input.value="";
+addMsg("me",text);
+var typing=addMsg("bot","小翔輸入中…");typing.firstChild.classList.add("typing");
+setTimeout(function(){
+var r=fallbackReply(text);
+typing.remove();
+addMsg("bot",r.reply);
+var t=nowStr();
+logs.push([t,UID,text,r.reply]);
+if(r.order)orders.push([t,UID,r.order.item,String(r.order.qty),text,"待老闆確認"]);
+renderSheet();
+busy=false;sendBtn.disabled=false;input.focus();
+},450);
+}
+form.addEventListener("submit",function(e){e.preventDefault();send(input.value)});
 })();
 </script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ==========================================================================
+CONFIG — 想調效果只要改這裡
+========================================================================== */
+var CONFIG={
+particles:{desktop:2000,mobile:1000}, // 主畫布粒子數（手機減半）
+mobileBreakpoint:820, // 小於此寬度視為手機構圖
+colors:[[232,195,106],[255,243,212],[255,153,72],[196,214,255]], // 金 / 淡金白 / 餘燼橘 / 冰藍
+colorWeights:[.56,.24,.08,.12],
+follow:{intro:2.2,run:9}, // 粒子追蹤目標的速度（越大越緊）
+introSeconds:2.6, // 開場聚攏時間
+shimmer:.0035, // 粒子微顫幅度
+parallax:{x:26,y:16}, // 滑鼠視差(px)
+mouse:{radius:120,force:54}, // 滑鼠排斥
+sparkShare:.14, // 翻牌後環繞卡片的亮粉比例
+ambient:{keepShare:.42,alpha:.55,driftX:18,driftY:14,scrollParallax:.07}, // 離開 Hero 後的漂浮星塵
+heroScroll:'+=260%', // Hero 釘住的捲動長度
+flow:{desktop:170,mobile:90,speedMin:70,speedMax:150}, // 架構區流動粒子
+halo:true // 滑鼠金色光暈
+};
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var hasGSAP=!!(window.gsap&&window.ScrollTrigger);
+var STATIC=reduced||!hasGSAP; // 沒有 GSAP 或使用者要求減少動態 → 靜態版面（內容全部直接顯示）
+if(hasGSAP){gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function $q(s,r){return (r||document).querySelector(s)}
+function $qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+/* ---- glow sprites (shared) ---- */
+var SPR=CONFIG.colors.map(function(c){
+var cv=document.createElement('canvas');cv.width=cv.height=64;var g=cv.getContext('2d');
+var gr=g.createRadialGradient(32,32,0,32,32,32),rgb=c.join(',');
+gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(.22,'rgba('+rgb+',.62)');gr.addColorStop(1,'rgba('+rgb+',0)');
+g.fillStyle=gr;g.fillRect(0,0,64,64);return cv;
+});
+function pickColor(){var r=Math.random(),a=0,w=CONFIG.colorWeights;for(var i=0;i<w.length;i++){a+=w[i];if(r<a)return i}return 0}
+/* ==========================================================================
+A. 主畫布：卡包 → 撕開 → 抽卡 → 翻牌 → 星塵
+========================================================================== */
+var cv=document.getElementById('fx'),ctx=cv.getContext('2d');
+var W=0,H=0,DPR=1,N=0,wasMobile=null,lastW=0,lastH=0;
+var G={ax:0,ay:0,h:1};
+var S={m2:0,f:0,tear:0,glow:0,d:0}; // 由捲動驅動：m2=卡包→卡 f=翻面 tear=撕開 glow=亮光 d=散成星塵
+var P={};
+var mx=0,my=0,mxT=0,myT=0,mpx=-9999,mpy=-9999,mouseOn=false;
+/* --- 形狀取樣（單位：卡片高度 = 1，原點在中心） --- */
+function makePoly(pts,closed){var p=pts.slice();if(closed)p.push(pts[0]);var L=[0];for(var i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p:p,L:L,T:L[L.length-1]}}
+function onPoly(poly){var s=Math.random()*poly.T,i=1;while(i<poly.L.length-1&&poly.L[i]<s)i++;var seg=poly.L[i]-poly.L[i-1]||1,u=(s-poly.L[i-1])/seg;return[poly.p[i-1][0]+(poly.p[i][0]-poly.p[i-1][0])*u,poly.p[i-1][1]+(poly.p[i][1]-poly.p[i-1][1])*u]}
+function rrectPts(w,h,r,inset){w-=inset*2;h-=inset*2;r=Math.max(.004,r-inset*.5);var hw=w/2,hh=h/2,pts=[],cs=[[hw-r,-hh+r,-90],[hw-r,hh-r,0],[-hw+r,hh-r,90],[-hw+r,-hh+r,180]];
+cs.forEach(function(c){for(var k=0;k<=6;k++){var a=(c[2]+k*15)*Math.PI/180;pts.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r])}});return pts}
+function starPts(R,r,cx,cy){var pts=[];for(var i=0;i<10;i++){var a=(-90+i*36)*Math.PI/180,rr=i%2?r:R;pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr])}return pts}
+function circlePts(R,cx,cy){var pts=[];for(var i=0;i<28;i++){var a=i/28*Math.PI*2;pts.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R])}return pts}
+// 1. 一開場的「棒球」形狀產生器（外圓 + 左右經典弧形縫線 + 縫線針腳）
+function baseballPackPts(){
+ var pts=[], i;
+ // 外圓輪廓（半徑 0.44，與原本卡包大小視覺一致）
+ for(i=0;i<90;i++){
+   var a=(i/90)*Math.PI*2;
+   pts.push([Math.cos(a)*0.44, Math.sin(a)*0.44]);
+ }
+ // 左右兩道雙曲線弧形縫線 + 針腳細節
+ for(i=-32;i<=32;i++){
+   var t=i/32; // -1 到 1
+   var y=t*0.36;
+   var xBase=0.29 - Math.cos(t*Math.PI*0.5)*0.13;
+   // 主縫線
+   pts.push([-xBase, y]);
+   pts.push([ xBase, y]);
+   // 每隔幾點加上 V 字形縫線針腳，讓棒球辨識度超高
+   if(i%4===0 && Math.abs(i)<30){
+     pts.push([-xBase-0.022, y-0.015]);
+     pts.push([-xBase+0.022, y+0.015]);
+     pts.push([ xBase+0.022, y-0.015]);
+     pts.push([ xBase-0.022, y+0.015]);
+   }
+ }
+ return pts;
+}
+// 2. 大谷翔平左打揮棒姿勢產生器
+function ohtaniBatterPts(){
+ var pts=[], i, t;
+ function seg(x1,y1,x2,y2,steps,spread){
+   for(var s=0;s<=steps;s++){
+     var u=s/steps;
+     pts.push([
+       x1+(x2-x1)*u + (spread?rnd(-spread,spread):0),
+       y1+(y2-y1)*u + (spread?rnd(-spread,spread):0)
+     ]);
+   }
+ }
+ // 頭盔 + 帽簷（向左看球方向）
+ for(i=0;i<28;i++){
+   var a=(i/28)*Math.PI*2;
+   pts.push([-0.03+Math.cos(a)*0.044, -0.23+Math.sin(a)*0.046]);
+ }
+ seg(-0.065,-0.235, -0.105,-0.228, 8, 0.003);
+ // 軀幹（微後仰蓄力與揮棒核心）
+ seg(-0.02,-0.18,  0.03,-0.01, 24, 0.026);
+ seg(-0.04,-0.16,  0.00,-0.01, 18, 0.014);
+ seg( 0.01,-0.17,  0.05,-0.02, 18, 0.014);
+ // 左打雙腿（前腳跨步微曲、後腳蹬地支撐）
+ seg(-0.01, 0.00, -0.11, 0.13, 18, 0.016);
+ seg(-0.11, 0.13, -0.14, 0.27, 18, 0.013);
+ seg(-0.14, 0.27, -0.18, 0.28,  6, 0.005);
+ seg( 0.03, 0.00,  0.11, 0.14, 18, 0.016);
+ seg( 0.11, 0.14,  0.15, 0.27, 18, 0.013);
+ seg( 0.15, 0.27,  0.12, 0.28,  6, 0.005);
+ // 雙臂與握棒雙手
+ seg(-0.03,-0.15,  0.05,-0.19, 14, 0.010);
+ seg( 0.03,-0.16,  0.08,-0.21, 12, 0.010);
+ for(i=0;i<10;i++){
+   var ha=(i/10)*Math.PI*2;
+   pts.push([0.075+Math.cos(ha)*0.015, -0.205+Math.sin(ha)*0.015]);
+ }
+ // 球棒（從握把向右上強力延伸）
+ for(i=0;i<=32;i++){
+   t=i/32;
+   var bx=0.075 + t*0.165;
+   var by=-0.205 - t*0.155;
+   var thick=0.004 + t*0.008;
+   pts.push([bx+rnd(-thick,thick), by+rnd(-thick,thick)]);
+ }
+ // 左上方飛來的棒球 + 速度尾跡
+ for(i=0;i<16;i++){
+   var ba=(i/16)*Math.PI*2;
+   pts.push([-0.21+Math.cos(ba)*0.022, -0.13+Math.sin(ba)*0.022]);
+ }
+ seg(-0.18,-0.135, -0.13,-0.145, 6, 0.002);
+ return pts;
+}
+function buildShapes(){
+var ballPack=baseballPackPts();
+var back={out:makePoly(rrectPts(.714,1,.05,0),true),inn:makePoly(rrectPts(.714,1,.05,.055),true),emb:makePoly(circlePts(.13,0,0),true)};
+var front={out:back.out,inn:back.inn,
+  l1:makePoly([[-.24,.35],[.24,.35]],false),l2:makePoly([[-.18,.40],[.18,.40]],false)};
+var ohtani=ohtaniBatterPts();
+return{
+  // A：一開始的「大棒球」
+  A:[
+    [.82,function(){return ballPack[(Math.random()*ballPack.length)|0]}], // 82% 粒子緊密勾勒棒球與縫線
+    [.18,function(){var a=rnd(0,Math.PI*2),r=Math.sqrt(Math.random())*0.41;return[Math.cos(a)*r,Math.sin(a)*r]}] // 18% 球體內部微光星塵
+  ],
+  // B：抽出卡片時的「卡背」
+  B:[
+    [.32,function(){return onPoly(back.out)}],
+    [.18,function(){return onPoly(back.inn)}],
+    [.30,function(){var c=Math.round(rnd(-.7,.7)/.16)*.16,x,y,k=0;do{x=rnd(-.3,.3);y=(Math.random()<.5?x:-x)+c;k++}while(Math.abs(y)>.43&&k<12);return[x,clamp(y,-.43,.43)]}],
+    [.20,function(){return onPoly(back.emb)}]
+  ],
+  // C：翻轉後的「大谷翔平揮棒球員卡」
+  C:[
+    [.22,function(){return onPoly(front.out)}],
+    [.12,function(){return onPoly(front.inn)}],
+    [.58,function(){return ohtani[(Math.random()*ohtani.length)|0]}],
+    [.08,function(){return onPoly(Math.random()<.55?front.l1:front.l2)}]
+  ]
+};
+}
+function fillShape(X,Y,nMain,spec){var idx=0;spec.forEach(function(s,si){var cnt=si===spec.length-1?nMain-idx:Math.round(nMain*s[0]);for(var j=0;j<cnt&&idx<nMain;j++,idx++){var q=s[1]();X[idx]=q[0];Y[idx]=q[1]}})}
+function build(){
+N=W<CONFIG.mobileBreakpoint?CONFIG.particles.mobile:CONFIG.particles.desktop;
+var nSpark=Math.round(N*CONFIG.sparkShare),nMain=N-nSpark,sh=buildShapes(),i;
+['Ax','Ay','Bx','By','Cx','Cy','px','py','size','alpha','depth','phase','fsp','ambx','amby','delay'].forEach(function(k){P[k]=new Float32Array(N)});
+P.col=new Uint8Array(N);P.spark=new Uint8Array(N);
+fillShape(P.Ax,P.Ay,nMain,sh.A);fillShape(P.Bx,P.By,nMain,sh.B);fillShape(P.Cx,P.Cy,nMain,sh.C);
+for(i=nMain;i<N;i++){
+P.spark[i]=1;P.Ax[i]=rnd(-.38,.38);P.Ay[i]=rnd(-.57,.57);
+var a=rnd(0,Math.PI*2),r=rnd(.62,.92);
+P.Bx[i]=P.Cx[i]=Math.cos(a)*r*.82;P.By[i]=P.Cy[i]=Math.sin(a)*r*.86;
+}
+for(i=0;i<N;i++){
+P.px[i]=rnd(0,W);P.py[i]=rnd(0,H);
+P.size[i]=rnd(.7,2.1)*(P.spark[i]?1.25:1);P.alpha[i]=rnd(.5,1);P.depth[i]=rnd(.3,1);
+P.phase[i]=rnd(0,6.283);P.fsp[i]=rnd(.8,2.6);P.ambx[i]=Math.random();P.amby[i]=Math.random();
+P.col[i]=pickColor();
+P.delay[i]=clamp((P.Ay[i]+.61)/1.22*.5,0,.5);
+}
+}
+function resize(force){
+var w=innerWidth,h=innerHeight,mob=w<CONFIG.mobileBreakpoint;
+// 手機網址列伸縮只會改變高度：忽略小幅高度變化，避免畫面抖動
+if(!force&&mob&&Math.abs(w-lastW)<2&&Math.abs(h-lastH)<140&&P.px)return;
+lastW=w;lastH=h;W=w;H=h;DPR=Math.min(window.devicePixelRatio||1,mob?1.5:2);
+cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);
+if(mob){G.h=Math.min(H*.34,W*.9);G.ax=W*.5;G.ay=H*.67}else{G.h=Math.min(H*.64,W*.46);G.ax=W*.7;G.ay=H*.53}
+if(!P.px||wasMobile!==mob){wasMobile=mob;build()}
+}
+var T=0;
+function drawGlow(){
+var gl=(.10+.10*S.m2+.30*S.glow)*(1-S.d);if(gl<.01)return;
+var cx=G.ax+mx*CONFIG.parallax.x*.5,cy=G.ay+my*CONFIG.parallax.y*.5,R=G.h*1.1;
+var rg=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+rg.addColorStop(0,'rgba(232,195,106,'+gl+')');rg.addColorStop(.5,'rgba(232,150,80,'+(gl*.32)+')');rg.addColorStop(1,'rgba(232,195,106,0)');
+ctx.globalAlpha=1;ctx.fillStyle=rg;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+}
+function drawTear(){return; // 棒球造型不需要水平撕開線
+if(!(S.tear>0&&S.tear<1&&S.m2<.45))return;
+var fl=Math.sin(S.tear*Math.PI)*(1-S.m2/.45),hw=.4*G.h,y=G.ay-.61*G.h,x0=G.ax-hw,x1=x0+2*hw*S.tear;
+ctx.save();ctx.globalAlpha=clamp(fl,0,1);ctx.strokeStyle='rgba(255,238,175,1)';ctx.lineWidth=2.2;ctx.shadowColor='rgba(255,220,120,1)';ctx.shadowBlur=26;
+ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+var rg=ctx.createRadialGradient(x1,y,0,x1,y,90);rg.addColorStop(0,'rgba(255,240,190,.9)');rg.addColorStop(1,'rgba(255,240,190,0)');
+ctx.shadowBlur=0;ctx.fillStyle=rg;ctx.fillRect(x1-90,y-90,180,180);ctx.restore();
+}
+function step(dt){
+T+=dt;
+var kM=1-Math.exp(-dt*5);mx+=(mxT-mx)*kM;my+=(myT-my)*kM;
+var h=G.h,sx=Math.max(.035,Math.abs(Math.cos(S.f*Math.PI))),front=S.f>=.5;
+var follow=reduced?1e3:CONFIG.follow.run-(CONFIG.follow.run-CONFIG.follow.intro)*Math.max(0,1-T/CONFIG.introSeconds);
+var k=1-Math.exp(-follow*dt),sy=window.scrollY||0,bump=Math.sin(Math.min(1,S.glow)*Math.PI);
+var keepN=Math.round(N*CONFIG.ambient.keepShare),shim=reduced?0:CONFIG.shimmer,par=CONFIG.parallax,amb=CONFIG.ambient,d=S.d,i;
+ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+drawGlow();drawTear();
+for(i=0;i<N;i++){
+var sp=P.spark[i]===1;
+var u=clamp((S.m2-P.delay[i])/.5,0,1),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+var bx=front?P.Cx[i]:P.Bx[i],by=front?P.Cy[i]:P.By[i];
+var lx=P.Ax[i]+(bx-P.Ax[i])*e,ly=P.Ay[i]+(by-P.Ay[i])*e-Math.sin(e*Math.PI)*.1;
+if(sp){if(e>.01){var rr=1+.3*bump*e;lx*=rr;ly*=rr}}else lx*=sx;
+var dep=P.depth[i],ph=P.phase[i],fs=P.fsp[i];
+var tx=G.ax+lx*h+(shim?Math.sin(T*fs+ph)*shim*h:0)+mx*par.x*dep*(1-d);
+var ty=G.ay+ly*h+(shim?Math.cos(T*fs*.9+ph)*shim*h:0)+my*par.y*dep*(1-d);
+var amx=0,amy=0;
+if(d>0){
+amx=P.ambx[i]*W+Math.sin(T*.17+ph)*amb.driftX+mx*20*dep;
+var yy=(P.amby[i]*H-sy*amb.scrollParallax*dep)%H;if(yy<0)yy+=H;
+amy=yy+Math.cos(T*.13+ph)*amb.driftY;
+tx+=(amx-tx)*d;ty+=(amy-ty)*d;
+}
+if(mouseOn){
+var dx=tx-mpx,dy=ty-mpy,dd=dx*dx+dy*dy,R=CONFIG.mouse.radius;
+if(dd<R*R&&dd>1){var dist=Math.sqrt(dd),f=1-dist/R;f=f*f*CONFIG.mouse.force*dep;tx+=dx/dist*f;ty+=dy/dist*f}
+}
+P.px[i]+=(tx-P.px[i])*k;P.py[i]+=(ty-P.py[i])*k;
+if(d>.85&&Math.abs(amy-P.py[i])>H*.55){P.px[i]=amx;P.py[i]=amy} // 星塵循環捲動時直接瞬移，避免劃過整個畫面
+var aA=i<keepN?amb.alpha:0;
+var fl=reduced?1:(.72+.28*Math.sin(T*fs+ph));
+var a=P.alpha[i]*fl*((1-d)+d*aA);
+if(a<.015)continue;
+var r=P.size[i]*2.7*(sp?1+.35*S.glow:1);
+ctx.globalAlpha=a>1?1:a;
+ctx.drawImage(SPR[P.col[i]],P.px[i]-r,P.py[i]-r,r*2,r*2);
+}
+ctx.globalAlpha=1;
+if(haloEl&&CONFIG.halo&&mouseOn){haloEl.style.transform='translate('+mpx+'px,'+mpy+'px)'}
+}
+var haloEl=$q('.halo');
+function onMove(e){
+if(e.pointerType&&e.pointerType!=='mouse')return;
+mouseOn=true;mpx=e.clientX;mpy=e.clientY;mxT=e.clientX/W-.5;myT=e.clientY/H-.5;
+if(haloEl&&CONFIG.halo&&!reduced)haloEl.classList.add('on');
+}
+function onLeave(){mouseOn=false;mxT=myT=0;if(haloEl)haloEl.classList.remove('on')}
+if(!reduced){addEventListener('pointermove',onMove,{passive:true});document.documentElement.addEventListener('pointerleave',onLeave)}
+/* 靜態版（沒有 GSAP / 減少動態）：卡片直接成形，d 由捲動位置換算 */
+function staticProgress(){S.d=clamp(((window.scrollY||0)-H*.5)/(H*.8),0,1)}
+if(STATIC){S.m2=1;S.f=1;S.glow=1}
+resize(true);
+var last=performance.now(),pending=false;
+function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;if(STATIC)staticProgress();step(dt)}
+if(reduced){
+T=999;step(1/60);
+var redraw=function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;staticProgress();step(1/60)})};
+addEventListener('scroll',redraw,{passive:true});
+addEventListener('resize',function(){resize(true);redraw()});
+}else{
+requestAnimationFrame(loop);
+var rzT;addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){resize(false)},120)});
+}
+/* ==========================================================================
+B. 架構區：粒子沿「買家→GAS→試算表→Gemini→LINE」流動
+========================================================================== */
+(function(){
+var box=$q('#flow'),fc=$q('#flowfx');if(!box||!fc)return;
+var fx=fc.getContext('2d'),fw=0,fh=0,fd=1,dense=[],cum=[],total=0,parts=[],visible=false,running=false,fl=0,ft=0;
+function catmull(p0,p1,p2,p3,t){var t2=t*t,t3=t2*t;return[
+.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]}
+function layout(){
+fw=box.clientWidth;fh=box.clientHeight;fd=Math.min(window.devicePixelRatio||1,2);
+fc.width=Math.round(fw*fd);fc.height=Math.round(fh*fd);fx.setTransform(fd,0,0,fd,0,0);
+// 用 offsetLeft/Top 取節點中心：不受捲動入場位移動畫影響
+var pts=$qa('.node',box).map(function(n){return[n.offsetLeft+n.offsetWidth/2,n.offsetTop+n.offsetHeight/2]});
+if(pts.length<2)return;
+dense=[];cum=[0];
+for(var i=0;i<pts.length-1;i++){
+var p0=pts[Math.max(i-1,0)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(i+2,pts.length-1)];
+for(var s=0;s<30;s++)dense.push(catmull(p0,p1,p2,p3,s/30));
+}
+dense.push(pts[pts.length-1]);
+for(i=1;i<dense.length;i++)cum.push(cum[i-1]+Math.hypot(dense[i][0]-dense[i-1][0],dense[i][1]-dense[i-1][1]));
+total=cum[cum.length-1]||1;
+}
+function seed(){
+var n=innerWidth<CONFIG.mobileBreakpoint?CONFIG.flow.mobile:CONFIG.flow.desktop;parts=[];
+for(var i=0;i<n;i++)parts.push({s:Math.random()*total,v:rnd(CONFIG.flow.speedMin,CONFIG.flow.speedMax),off:rnd(-16,16),ph:rnd(0,6.28),size:rnd(4,9),col:Math.random()<.7?0:1,a:rnd(.55,1)});
+}
+function at(s){var lo=0,hi=cum.length-1;while(lo<hi-1){var m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}
+var seg=cum[hi]-cum[lo]||1,u=(s-cum[lo])/seg,a=dense[lo],b=dense[hi];
+return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(b[0]-a[0])/seg,(b[1]-a[1])/seg]}
+function draw(dt){
+ft+=dt;fx.setTransform(fd,0,0,fd,0,0);fx.clearRect(0,0,fw,fh);
+if(dense.length<2)return;
+fx.save();fx.globalCompositeOperation='source-over';fx.strokeStyle='rgba(232,195,106,.28)';fx.lineWidth=1.2;fx.setLineDash([3,9]);fx.lineDashOffset=-ft*26;
+fx.beginPath();fx.moveTo(dense[0][0],dense[0][1]);for(var i=1;i<dense.length;i++)fx.lineTo(dense[i][0],dense[i][1]);fx.stroke();fx.restore();
+fx.globalCompositeOperation='lighter';
+for(i=0;i<parts.length;i++){
+var p=parts[i];p.s+=p.v*dt;if(p.s>total)p.s-=total;
+var q=at(p.s),nx=-q[3],ny=q[2],o=p.off*(.6+.4*Math.sin(p.s*.02+p.ph));
+var x=q[0]+nx*o,y=q[1]+ny*o,r=p.size;
+fx.globalAlpha=p.a*(.7+.3*Math.sin(ft*2+p.ph));
+fx.drawImage(SPR[p.col],x-r,y-r,r*2,r*2);
+}
+fx.globalAlpha=1;fx.globalCompositeOperation='source-over';
+}
+function tick(now){
+if(!visible){running=false;return}
+var dt=Math.min(.05,(now-fl)/1000);fl=now;draw(dt);requestAnimationFrame(tick);
+}
+function relayout(){layout();seed();if(reduced)draw(0)}
+relayout();
+if('ResizeObserver' in window)new ResizeObserver(function(){relayout()}).observe(box);else addEventListener('resize',relayout);
+addEventListener('load',relayout);
+if('IntersectionObserver' in window){
+new IntersectionObserver(function(es){
+visible=es[0].isIntersecting;
+if(visible&&!running&&!reduced){running=true;fl=performance.now();requestAnimationFrame(tick)}
+},{rootMargin:'120px 0px'}).observe(box);
+}else if(!reduced){visible=true;running=true;fl=performance.now();requestAnimationFrame(tick)}
+})();
+/* ==========================================================================
+C. 外圍：LINE 浮動按鈕、右側進度軸、導覽平滑捲動
+========================================================================== */
+(function(){
+var fab=$q('#fab'),intro=$q('#intro'),outro=$q('#outro'),demo=$q('#demo .demo-wrap');
+function fabUpdate(){
+if(!fab||!intro||!outro)return;
+var a=intro.getBoundingClientRect().top,b=outro.getBoundingClientRect().top,inDemo=false;
+if(demo){var r=demo.getBoundingClientRect();inDemo=r.top<innerHeight*.98&&r.bottom>innerHeight*.02} // 聊天區已有 LINE 按鈕，浮動按鈕先收起避免擋到輸入框
+fab.classList.toggle('show',a<innerHeight*.8&&b>innerHeight*.5&&!inDemo);
+}
+addEventListener('scroll',fabUpdate,{passive:true});addEventListener('resize',fabUpdate);fabUpdate();
+var rail=$q('#rail');
+if(rail&&'IntersectionObserver' in window){
+var items=[['top','開場'],['features','功能'],['demo','試玩'],['showcase','功能展示'],['architecture','架構'],['process','製作過程'],['challenges','難題與解法'],['outro','結尾']],dots={};
+items.forEach(function(it){
+var a=document.createElement('a');a.href='#'+it[0];a.title=it[1];a.setAttribute('aria-label',it[1]);rail.appendChild(a);dots[it[0]]=a;
+});
+var io=new IntersectionObserver(function(es){
+es.forEach(function(en){if(en.isIntersecting){Object.keys(dots).forEach(function(k){dots[k].classList.toggle('on',k===en.target.id)})}});
+},{rootMargin:'-45% 0px -45% 0px'});
+items.forEach(function(it){var el=document.getElementById(it[0]);if(el)io.observe(el)});
+}
+})();
+/* ==========================================================================
+D. 動畫版：ScrollTrigger（依文件順序建立，pin 的 Hero 必須最先）
+========================================================================== */
+if(!STATIC){
+// 預設為內容可見；以下只在 JS 成功時才設定起始隱藏態
+var tl=gsap.timeline({
+  scrollTrigger:{
+    trigger:'#top',
+    start:'top top',
+    end:CONFIG.heroScroll,
+    pin:true,
+    pinType:'fixed', // 強制使用 fixed 釘選，避免上下快速捲動時位置偏移或被切掉
+    scrub:.5,
+    anticipatePin:1,
+    invalidateOnRefresh:true
+  }
+});
+tl.to('.hero-copy,.hero-hint',{autoAlpha:0,yPercent:-10,duration:1.4,ease:'power2.in'},.2)
+.to(S,{tear:1,duration:1,ease:'none'},.9)
+.to(S,{m2:1,duration:3.2,ease:'none'},1.5)
+.to(S,{f:1,duration:2.2,ease:'none'},4.7)
+.to(S,{glow:1,duration:1.4,ease:'none'},5.8)
+.to('.hero-caption',{autoAlpha:1,duration:1.1,ease:'power2.out'},6.1)
+.fromTo('.cap-in',{y:34},{y:0,duration:1.1,ease:'power2.out'},6.1)
+.to({},{duration:1.4},7.3);
+ScrollTrigger.create({trigger:'#intro',start:'top 95%',end:'top 20%',scrub:true,onUpdate:function(s){S.d=s.progress},onRefresh:function(s){S.d=s.progress}});
+// 一般入場
+$qa('[data-reveal]').forEach(function(el){
+gsap.from(el,{y:44,autoAlpha:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}});
+});
+// 五張卡依序翻出
+var cards=$qa('#fgrid .fcard');
+cards.forEach(function(c){gsap.set($q('.fcard-inner',c),{rotationY:180})});
+ScrollTrigger.batch(cards,{
+start:'top 88%',once:true,interval:.12,batchMax:3,
+onEnter:function(batch){
+var inners=batch.map(function(c){return $q('.fcard-inner',c)});
+gsap.to(inners,{rotationY:0,duration:1.15,ease:'power3.out',stagger:.2,onComplete:function(){
+inners.forEach(function(el){el.dataset.ready='1'});
+}});
+batch.forEach(function(c,i){
+if(c.classList.contains('foil'))return; // 亮卡已有循環掃光
+gsap.fromTo($q('.shine',c),{xPercent:-130},{xPercent:130,duration:1.3,ease:'power2.inOut',delay:.85+i*.2});
+});
+}
+});
+// 卡片滑鼠傾斜（翻面完成後才啟用）
+if(matchMedia('(hover:hover)').matches){
+cards.forEach(function(c){
+var inner=$q('.fcard-inner',c),qx=gsap.quickTo(inner,'rotationY',{duration:.5,ease:'power2.out'}),qy=gsap.quickTo(inner,'rotationX',{duration:.5,ease:'power2.out'});
+c.addEventListener('pointermove',function(e){if(inner.dataset.ready!=='1')return;var r=c.getBoundingClientRect();qx(((e.clientX-r.left)/r.width-.5)*12);qy(-((e.clientY-r.top)/r.height-.5)*12)});
+c.addEventListener('pointerleave',function(){if(inner.dataset.ready!=='1')return;qx(0);qy(0)});
+});
+}
+// 聊天視窗浮現
+gsap.from('#demo .phone',{y:90,scale:.94,autoAlpha:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:'#demo .phone',start:'top 88%',once:true}});
+// 截圖群組 stagger
+['#showPhones','#showWide','#archGrid'].forEach(function(sel){
+var box=$q(sel);if(!box||!box.children.length)return;
+gsap.from(box.children,{y:60,autoAlpha:0,duration:1,ease:'power3.out',stagger:.14,scrollTrigger:{trigger:box,start:'top 85%',once:true}});
+});
+gsap.from('#flow .node',{y:40,autoAlpha:0,duration:.9,ease:'power3.out',stagger:.16,scrollTrigger:{trigger:'#flow',start:'top 82%',once:true}});
+gsap.from('#sheet,#tabs',{y:40,autoAlpha:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'#tabs',start:'top 90%',once:true}});
+// 製作過程：右側進度軸
+var steps=$q('#steps');
+if(steps){
+ScrollTrigger.create({trigger:steps,start:'top 65%',end:'bottom 60%',scrub:true,onUpdate:function(s){steps.style.setProperty('--p',s.progress.toFixed(4))}});
+$qa('li',steps).forEach(function(li){
+ScrollTrigger.create({trigger:li,start:'top 68%',onEnter:function(){li.classList.add('on')},onLeaveBack:function(){li.classList.remove('on')}});
+gsap.from($q('.step-b',li),{x:-46,autoAlpha:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:li,start:'top 88%',once:true}});
+});
+}
+// 難題：金句大字
+$qa('.qscreen').forEach(function(q){
+var tlq=gsap.timeline({scrollTrigger:{trigger:q,start:'top 62%',once:true}});
+tlq.from($q('.q-no',q),{autoAlpha:0,y:20,duration:.6})
+.from($q('.q-gold',q),{autoAlpha:0,y:56,filter:'blur(10px)',duration:1.2,ease:'power3.out'},.1)
+.from([$q('.q-title',q),$q('details',q)],{autoAlpha:0,y:24,duration:.8,stagger:.15},.6);
+});
+// 淺色亮場時，主畫布隱約退場
+gsap.to('#fx',{opacity:.35,ease:'none',scrollTrigger:{trigger:'#demo',start:'top 60%',end:'top 20%',scrub:true}});
+gsap.to('#fx',{opacity:1,ease:'none',scrollTrigger:{trigger:'#demo',start:'bottom 60%',end:'bottom 20%',scrub:true,immediateRender:false}});
+// Hero 文字微視差
+if(matchMedia('(hover:hover)').matches){
+var hx=gsap.quickTo('.hero-copy','x',{duration:.9,ease:'power2.out'}),hy=gsap.quickTo('.hero-copy','y',{duration:.9,ease:'power2.out'});
+addEventListener('pointermove',function(e){if((window.scrollY||0)>innerHeight*.4)return;hx(-(e.clientX/innerWidth-.5)*16);hy(-(e.clientY/innerHeight-.5)*10)},{passive:true});
+}
+// 圖片載入、字型就緒、展開摺疊面板後版面會改變 → 重新計算觸發點
+var rfT;function rf(){clearTimeout(rfT);rfT=setTimeout(function(){ScrollTrigger.refresh()},150)}
+$qa('img').forEach(function(im){if(!im.complete)im.addEventListener('load',rf);im.addEventListener('error',rf)});
+$qa('details').forEach(function(dt){dt.addEventListener('toggle',rf)});
+addEventListener('load',rf);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rf);
+}else{
+// 靜態版：全部直接顯示
+var st=$q('#steps');if(st){st.style.setProperty('--p','1');$qa('li',st).forEach(function(li){li.classList.add('on')})}
+$qa('.fcard-inner').forEach(function(el){el.dataset.ready='1'});
+}
+/* 導覽錨點：Hero 被 pin 時，原生錨點會因 pin-spacer 位置而偏掉 → 用 ScrollTrigger 重新計算後再捲 */
+if(!STATIC){
+$qa('a[href^="#"]').forEach(function(a){
+a.addEventListener('click',function(e){
+var id=a.getAttribute('href');if(id.length<2||a.hasAttribute('data-gochat'))return;
+var el=document.querySelector(id);if(!el)return;
+e.preventDefault();
+var y=el.getBoundingClientRect().top+window.scrollY-(id==='#top'?0:52);
+window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+});
+});
+}
+})();
+</script>
 </body>
 </html>
